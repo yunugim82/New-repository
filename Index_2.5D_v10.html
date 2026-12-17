@@ -1050,7 +1050,7 @@
           if(game.wireDone.length===4)succeed();
         }));
       } else if (gameType === 'route') {
-        const routeGlyphs=[['└','┌','┐','┘'],['┌','┐','┘','└'],['─','│','─','│']];
+        const routeGlyphs=[['└','┐','┌','┘'],['┌','┐','└','┘'],['─','│','─','│']];
         const updateRoute=()=>{
           const game=baseGame?.miniGame;if(!game)return;
           game.rotations.forEach((rotation,i)=>{overlay.querySelector(`#routeTile${i}`).textContent=routeGlyphs[i][rotation];});
