@@ -115,9 +115,9 @@
     .mission-row { display: flex; gap: 11px; align-items: center; padding: 12px; border-radius: 13px; background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.045); }
     .mission-symbol { width: 38px; height: 38px; flex: 0 0 38px; border-radius: 11px; display: grid; place-items: center; background: #344b3a; font-size: 18px; }
     .mission-info { min-width: 0; flex: 1; }
-    .mission-name { font-size: 13px; font-weight: 800; }
+    .mission-name { font-size: 13px; font-weight: 600; }
     .mission-desc { color: var(--muted); font-size: 11px; margin-top: 4px; line-height: 1.5; }
-    .reward { color: var(--gold); font-size: 10px; white-space: nowrap; font-weight: 800; }
+    .reward { color: var(--gold); font-size: 10px; white-space: nowrap; font-weight: 600; }
     .section-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
     .mini-stat { padding: 16px; background: rgba(255,255,255,.035); border: 1px solid var(--line); border-radius: 14px; }
     .mini-stat-label { color: var(--muted); font-size: 10px; }
@@ -130,16 +130,19 @@
     .mission-card, .building-card, .area-card { padding: 17px; border-radius: 16px; border: 1px solid var(--line); background: linear-gradient(145deg, #20312e, #192725); }
     .card-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
     .card-icon { width: 43px; height: 43px; border-radius: 13px; background: #344b3c; display: grid; place-items: center; font-size: 21px; }
-    .pill { border-radius: 999px; padding: 5px 8px; background: rgba(255,255,255,.07); color: var(--muted); font-size: 9px; font-weight: 800; white-space: nowrap; }
+    .pill { border-radius: 999px; padding: 5px 8px; background: rgba(255,255,255,.07); color: var(--muted); font-size: 9px; font-weight: 600; white-space: nowrap; }
     .pill.easy { color: #b9d99b; background: rgba(133,186,99,.13); }
     .pill.medium { color: #a9d0d4; background: rgba(113,176,184,.13); }
     .pill.hard { color: #e5c58c; background: rgba(209,165,88,.13); }
     .mission-card h3 { font-size: 16px; line-height: 1.4; margin: 14px 0 7px; }
     .building-card h3, .area-card h3 { font-size: 14px; margin: 14px 0 6px; }
     .mission-card p { color: var(--muted); font-size: 13px; line-height: 1.65; min-height: 42px; margin: 0; }
+    .mini-game-panel { max-height: min(88vh, 720px); overflow-y: auto; }
+    .mini-choice button, .mission-choice-list button { min-width: 0; white-space: normal; overflow-wrap: anywhere; line-height: 1.45; padding: 11px 13px; }
+    .mini-game-panel p { overflow-wrap: anywhere; line-height: 1.6; }
     .building-card p, .area-card p { color: var(--muted); font-size: 11px; line-height: 1.65; min-height: 36px; margin: 0; }
     .card-bottom { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .card-reward { color: var(--gold); font-size: 11px; font-weight: 850; }
+    .card-reward { color: var(--gold); font-size: 11px; font-weight: 600; }
     .small-btn { padding: 8px 11px; border-radius: 9px; font-size: 10px; }
     .small-btn.done { background: rgba(137,181,105,.12); color: #b8d995; border: 1px solid rgba(137,181,105,.18); }
     .base-scene { min-height: 230px; overflow: hidden; position: relative; border-radius: 16px; margin-bottom: 16px; background: linear-gradient(180deg, #30473f 0%, #526b4c 62%, #394e39 100%); }
@@ -399,6 +402,7 @@
 
     const baseObjectives = [
       { id: 'relay', icon: '📡', title: '통신 중계기 데이터 회수', desc: '오래된 중계기의 배선 단자를 올바르게 연결해 복구 신호를 수집하세요.', x: 480, y: 235, xp: 12, crystals: 6, scene: 'outside', gameType:'wire' },
+      { id: 'overloaded-outlet', icon: '🔌', title: '과도하게 연결된 멀티탭 점검', desc: '한 콘센트에 여러 전기기기가 연결된 상황을 발견했습니다. 안전한 전력 사용 방법을 선택하세요.', x: 650, y: 285, xp: 16, crystals: 8, scene: 'outside', gameType:'classify', choices:['사용하지 않는 기기의 플러그를 안전하게 정리하기','문어발식 연결을 그대로 유지하기','정격을 확인하지 않고 더 많은 기기를 연결하기'] },
       { id: 'leak-hunt', icon: '🕵️', title: '전력 누수 원인 추적', desc: '장치별 소비 기록을 비교해 비정상적으로 전력을 사용하는 설비를 찾아내세요.', x: 360, y: 300, xp: 18, crystals: 9, scene: 'outside', gameType:'leak' },
       { id: 'efficiency-check', icon: '📉', title: '고효율 장치 선별', desc: '같은 기능을 수행하는 장치 중 에너지 소비가 가장 적은 장치를 선택하세요.', x: 230, y: 390, xp: 18, crystals: 9, scene: 'inside:research', gameType:'efficiency' },
       { id: 'solar', icon: '☀️', title: '태양광 배열 조사', desc: '태양광 패널의 상태 데이터를 확보하세요.', x: 480, y: 390, xp: 12, crystals: 6, scene: 'inside:solar', gameType:'balance' },
@@ -980,17 +984,18 @@
           cursor.style.animation='none';
           cursor.style.left=`calc(${value}% - 2.5px)`;
           feedback.textContent=`정지 위치 ${Math.round(value)} · ${isCorrect?'목표 범위에 들어왔습니다.':'목표 범위를 벗어났습니다.'}`;
-          window.setTimeout(()=>{
-            if(!baseGame?.miniGame || baseGame.miniGame.overlay!==overlay) return;
-            if(isCorrect) succeed();
-            else {
+          if(isCorrect) {
+            succeed();
+          } else {
+            feedback.textContent=`목표 범위 ${timingStart}~${timingEnd}. 다시 시도하세요.`;
+            window.setTimeout(()=>{
+              if(!baseGame?.miniGame || baseGame.miniGame.overlay!==overlay) return;
               game.locked=false;
               stopButton.disabled=false;
-              feedback.textContent=`목표 범위 ${timingStart}~${timingEnd}. 다시 시도하세요.`;
               cursor.style.left='0';
               cursor.style.animation='timingSweep 1.65s ease-in-out infinite alternate';
-            }
-          },650);
+            },180);
+          }
         });
       } else if (gameType === 'connect') {
         const expected=[1,2,3];
@@ -1234,7 +1239,7 @@
       const add=(x,y,draw)=>renderQueue.push({depth:x*0.14+y*0.70,draw});
       const treePositions=[[65,95],[72,235],[75,470],[890,85],[900,300],[890,470]];
       treePositions.forEach(([tx,ty])=>add(tx,ty+27,()=>drawBaseTree(ctx,tx,ty)));
-      const exteriorProps=[[115,205,'crate'],[90,365,'barrel'],[205,465,'cable'],[545,150,'panel'],[585,220,'crate'],[795,300,'barrel'],[875,455,'crate'],[540,485,'plant'],[285,215,'sign'],[735,485,'rocks'],[165,505,'cable'],[875,125,'plant'],[70,420,'rocks'],[560,355,'sign'],[825,485,'barrel']];
+      const exteriorProps=[[135,145,'crate'],[92,325,'barrel'],[245,475,'cable'],[505,112,'panel'],[610,175,'crate'],[825,155,'barrel'],[890,365,'crate'],[555,475,'plant'],[305,125,'sign'],[760,470,'rocks'],[175,485,'cable'],[890,105,'plant'],[65,405,'rocks'],[625,330,'sign'],[835,485,'barrel']];
       exteriorProps.forEach(([px,py,type],i)=>add(px,py+15,()=>drawExteriorProp(ctx,px,py,type,i,timestamp)));
       [[185,300],[760,185],[805,455],[330,485],[535,215]].forEach(([lx,ly],i)=>add(lx,ly+16,()=>drawAbandonedLamp(ctx,lx,ly,timestamp,i)));
       { const site=buildingSites.command; add(site.doorX,site.doorY,()=>drawBaseBuilding(ctx,site.x,site.y,site.w,118,'#567c68','#b6cf91','COMMAND',site.depth)); }
