@@ -1339,7 +1339,7 @@
         ctx.fillStyle='#657d6a';ctx.fillRect(118,285,105,8);ctx.fillStyle='#303f39';ctx.fillRect(118,293,105,24);ctx.fillStyle='#a4b89b';ctx.fillRect(130,301,28,5);ctx.fillRect(174,301,35,5);
       } else if(roomId==='greenhouse'){
         ctx.fillStyle='#314638';ctx.fillRect(340,112,280,54);ctx.strokeStyle='#8cae78';ctx.strokeRect(340,112,280,54);
-        for(let i=0;i<9;i++){const x=354+i*30;ctx.strokeStyle='#71945d';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,160);ctx.lineTo(x-5,125);ctx.stroke();ctx.fillStyle='#82b56d';ctx.beginPath();ctx.ellipse(x-7,157,8,4,-.5,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(x+5,168,8,4,.5,0,Math.PI*2);ctx.fill();}
+        for(let i=0;i<9;i++){const x=354+i*30;ctx.strokeStyle='#71945d';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,160);ctx.lineTo(x-5,125);ctx.stroke();ctx.fillStyle='#82b56d';ctx.beginPath();ctx.ellipse(x-7,132,8,4,-.5,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(x+5,143,8,4,.5,0,Math.PI*2);ctx.fill();}
         for(const x of [112,780]){ctx.fillStyle='#4c6846';ctx.fillRect(x,420,66,12);for(let i=0;i<3;i++){ctx.fillStyle='#739b5d';ctx.fillRect(x+8+i*21,397,11,24);ctx.fillStyle='#a2c16e';ctx.fillRect(x+3+i*21,392,20,8);}}
       } else if(roomId==='archive'){
         for(const x of [300,390,480,570,660]){ctx.fillStyle='#35443f';ctx.fillRect(x,112,68,70);ctx.strokeStyle='#9aab91';ctx.strokeRect(x,112,68,70);for(let j=0;j<4;j++){ctx.fillStyle=j%2?'#8ea68e':'#b4b98a';ctx.fillRect(x+9,122+j*14,50,5);}}
@@ -1371,10 +1371,10 @@
       ctx.fillStyle='#242e2c'; ctx.fillRect(72,72,816,396);
       // floor tiles
       for(let y=80;y<465;y+=48) for(let x=80;x<885;x+=48){ctx.strokeStyle='rgba(190,200,175,.08)';ctx.strokeRect(x,y,48,48);}
-      ctx.fillStyle='#111b1b';ctx.fillRect(360,52,240,42);
-      ctx.fillStyle='#e4e8d4';ctx.font='bold 18px sans-serif';ctx.textAlign='center';ctx.fillText(roomNames[roomId]||'시설 내부',480,79);
-      // Room-specific machinery is arranged along the rear wall, leaving the mission floor open.
+      // Room-specific machinery is drawn first; the room title is placed above it afterward.
       drawInteriorFurnishings(ctx,roomId,timestamp);
+      ctx.fillStyle='#111b1b';ctx.fillRect(360,52,240,42);ctx.strokeStyle='#899a7e';ctx.lineWidth=2;ctx.strokeRect(360,52,240,42);
+      ctx.fillStyle='#e4e8d4';ctx.font='bold 18px sans-serif';ctx.textAlign='center';ctx.fillText(roomNames[roomId]||'시설 내부',480,79);
       // objective terminals
       baseObjectives.filter(o=>o.scene===`inside:${roomId}`&&!state.baseTasks.includes(o.id)).forEach(o=>drawBaseObjective(ctx,o.x,o.y,o.id,o.title,timestamp));
       // exit marker
