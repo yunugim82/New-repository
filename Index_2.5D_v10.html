@@ -115,8 +115,8 @@
     .mission-row { display: flex; gap: 11px; align-items: center; padding: 12px; border-radius: 13px; background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.045); }
     .mission-symbol { width: 38px; height: 38px; flex: 0 0 38px; border-radius: 11px; display: grid; place-items: center; background: #344b3a; font-size: 18px; }
     .mission-info { min-width: 0; flex: 1; }
-    .mission-name { font-size: 12px; font-weight: 800; }
-    .mission-desc { color: var(--muted); font-size: 10px; margin-top: 4px; line-height: 1.5; }
+    .mission-name { font-size: 13px; font-weight: 800; }
+    .mission-desc { color: var(--muted); font-size: 11px; margin-top: 4px; line-height: 1.5; }
     .reward { color: var(--gold); font-size: 10px; white-space: nowrap; font-weight: 800; }
     .section-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
     .mini-stat { padding: 16px; background: rgba(255,255,255,.035); border: 1px solid var(--line); border-radius: 14px; }
@@ -134,10 +134,12 @@
     .pill.easy { color: #b9d99b; background: rgba(133,186,99,.13); }
     .pill.medium { color: #a9d0d4; background: rgba(113,176,184,.13); }
     .pill.hard { color: #e5c58c; background: rgba(209,165,88,.13); }
-    .mission-card h3, .building-card h3, .area-card h3 { font-size: 14px; margin: 14px 0 6px; }
-    .mission-card p, .building-card p, .area-card p { color: var(--muted); font-size: 11px; line-height: 1.65; min-height: 36px; margin: 0; }
+    .mission-card h3 { font-size: 16px; line-height: 1.4; margin: 14px 0 7px; }
+    .building-card h3, .area-card h3 { font-size: 14px; margin: 14px 0 6px; }
+    .mission-card p { color: var(--muted); font-size: 13px; line-height: 1.65; min-height: 42px; margin: 0; }
+    .building-card p, .area-card p { color: var(--muted); font-size: 11px; line-height: 1.65; min-height: 36px; margin: 0; }
     .card-bottom { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .card-reward { color: var(--gold); font-size: 10px; font-weight: 850; }
+    .card-reward { color: var(--gold); font-size: 11px; font-weight: 850; }
     .small-btn { padding: 8px 11px; border-radius: 9px; font-size: 10px; }
     .small-btn.done { background: rgba(137,181,105,.12); color: #b8d995; border: 1px solid rgba(137,181,105,.18); }
     .base-scene { min-height: 230px; overflow: hidden; position: relative; border-radius: 16px; margin-bottom: 16px; background: linear-gradient(180deg, #30473f 0%, #526b4c 62%, #394e39 100%); }
@@ -380,12 +382,12 @@
     const buildingSites = {
       // Every building uses one shared ground footprint for drawing, collision and its entrance.
       // The entrance is placed just beyond the front edge of that footprint.
-      command: { x:125, y:90, w:215, depth:34, doorX:266.5, doorY:142 },
-      solar: { x:515, y:90, w:125, depth:28, doorX:605.5, doorY:136 },
-      research: { x:635, y:345, w:145, depth:30, doorX:737.5, doorY:393 },
-      greenhouse: { x:340, y:440, w:145, depth:30, doorX:442.5, doorY:488 },
-      wind: { x:840, y:220, w:38, depth:18, doorX:877, doorY:256 },
-      archive: { x:355, y:175, w:105, depth:26, doorX:433.5, doorY:219 }
+      command: { x:125, y:90, w:215, depth:34, doorX:266.5, doorY:132 },
+      solar: { x:515, y:90, w:125, depth:28, doorX:605.5, doorY:126 },
+      research: { x:635, y:345, w:145, depth:30, doorX:737.5, doorY:383 },
+      greenhouse: { x:340, y:440, w:145, depth:30, doorX:442.5, doorY:478 },
+      wind: { x:840, y:220, w:38, depth:18, doorX:877, doorY:246 },
+      archive: { x:355, y:175, w:105, depth:26, doorX:433.5, doorY:209 }
     };
 
     const areas = [
@@ -966,12 +968,29 @@
         }));
       } else if (gameType === 'balance') {
         const meter=overlay.querySelector('.timing-meter'), cursor=overlay.querySelector('#timingCursor');
+        const stopButton=overlay.querySelector('#timingStop');
         overlay.querySelector('#timingStop').addEventListener('click',()=>{
+          const game=baseGame?.miniGame;
+          if(!game || game.locked) return;
           const mr=meter.getBoundingClientRect(), cr=cursor.getBoundingClientRect();
           const value=((cr.left+cr.width/2-mr.left)/mr.width)*100;
+          const isCorrect=value>=timingStart && value<=timingEnd;
+          game.locked=true;
+          stopButton.disabled=true;
           cursor.style.animation='none';
-          if(value>=timingStart && value<=timingEnd) succeed();
-          else { feedback.textContent=`정지 위치 ${Math.round(value)} · 목표 범위 ${timingStart}~${timingEnd}. 다시 시도하세요.`; cursor.style.animation=''; }
+          cursor.style.left=`calc(${value}% - 2.5px)`;
+          feedback.textContent=`정지 위치 ${Math.round(value)} · ${isCorrect?'목표 범위에 들어왔습니다.':'목표 범위를 벗어났습니다.'}`;
+          window.setTimeout(()=>{
+            if(!baseGame?.miniGame || baseGame.miniGame.overlay!==overlay) return;
+            if(isCorrect) succeed();
+            else {
+              game.locked=false;
+              stopButton.disabled=false;
+              feedback.textContent=`목표 범위 ${timingStart}~${timingEnd}. 다시 시도하세요.`;
+              cursor.style.left='0';
+              cursor.style.animation='timingSweep 1.65s ease-in-out infinite alternate';
+            }
+          },650);
         });
       } else if (gameType === 'connect') {
         const expected=[1,2,3];
@@ -1149,7 +1168,7 @@
     }
 
     // 게임 화면 전체를 하나의 직사각형 평면처럼 회전하고 캔버스 안에 맞춘다.
-    const BASE_CAMERA_ANGLE = -10 * Math.PI / 180;
+    const BASE_CAMERA_ANGLE = -5 * Math.PI / 180;
     function baseCameraScale() {
       const c = Math.abs(Math.cos(BASE_CAMERA_ANGLE));
       const sn = Math.abs(Math.sin(BASE_CAMERA_ANGLE));
