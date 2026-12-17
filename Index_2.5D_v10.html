@@ -382,12 +382,12 @@
     const buildingSites = {
       // Every building uses one shared ground footprint for drawing, collision and its entrance.
       // The entrance is placed just beyond the front edge of that footprint.
-      command: { x:125, y:90, w:215, depth:34, doorX:266.5, doorY:132 },
-      solar: { x:515, y:90, w:125, depth:28, doorX:605.5, doorY:126 },
-      research: { x:635, y:345, w:145, depth:30, doorX:737.5, doorY:383 },
-      greenhouse: { x:340, y:440, w:145, depth:30, doorX:442.5, doorY:478 },
-      wind: { x:840, y:220, w:38, depth:18, doorX:877, doorY:246 },
-      archive: { x:355, y:175, w:105, depth:26, doorX:433.5, doorY:209 }
+      command: { x:125, y:90, w:215, depth:34, doorX:266.5, doorY:123 },
+      solar: { x:515, y:90, w:125, depth:28, doorX:605.5, doorY:117 },
+      research: { x:635, y:345, w:145, depth:30, doorX:737.5, doorY:374 },
+      greenhouse: { x:340, y:440, w:145, depth:30, doorX:442.5, doorY:469 },
+      wind: { x:840, y:220, w:38, depth:18, doorX:877, doorY:237 },
+      archive: { x:355, y:175, w:105, depth:26, doorX:433.5, doorY:200 }
     };
 
     const areas = [
@@ -400,29 +400,29 @@
     const baseObjectives = [
       { id: 'relay', icon: '📡', title: '통신 중계기 데이터 회수', desc: '오래된 중계기의 배선 단자를 올바르게 연결해 복구 신호를 수집하세요.', x: 480, y: 235, xp: 12, crystals: 6, scene: 'outside', gameType:'wire' },
       { id: 'leak-hunt', icon: '🕵️', title: '전력 누수 원인 추적', desc: '장치별 소비 기록을 비교해 비정상적으로 전력을 사용하는 설비를 찾아내세요.', x: 360, y: 300, xp: 18, crystals: 9, scene: 'outside', gameType:'leak' },
-      { id: 'efficiency-check', icon: '📉', title: '고효율 장치 선별', desc: '같은 기능을 수행하는 장치 중 에너지 소비가 가장 적은 장치를 선택하세요.', x: 710, y: 400, xp: 18, crystals: 9, scene: 'outside', gameType:'efficiency' },
+      { id: 'efficiency-check', icon: '📉', title: '고효율 장치 선별', desc: '같은 기능을 수행하는 장치 중 에너지 소비가 가장 적은 장치를 선택하세요.', x: 230, y: 390, xp: 18, crystals: 9, scene: 'inside:research', gameType:'efficiency' },
       { id: 'solar', icon: '☀️', title: '태양광 배열 조사', desc: '태양광 패널의 상태 데이터를 확보하세요.', x: 770, y: 235, xp: 12, crystals: 6, scene: 'outside', gameType:'balance' },
-      { id: 'bio', icon: '🌱', title: '생태 샘플 캡슐 회수', desc: '생명의 숲 복구에 필요한 샘플을 분류하세요.', x: 270, y: 420, xp: 16, crystals: 8, scene: 'outside', gameType:'classify', choices:['오염된 토양','건강한 종자','플라스틱 조각'] },
-      { id: 'cable', icon: '🔧', title: '파손된 배전 케이블 조사', desc: '올바른 단자끼리 연결해 전력선을 복구하세요.', x: 610, y: 440, xp: 14, crystals: 7, scene: 'outside', gameType:'wire' },
-      { id: 'water', icon: '💧', title: '정수 장치 상태 확인', desc: '압력 수치를 적정 범위로 조절하세요.', x: 835, y: 445, xp: 14, crystals: 7, scene: 'outside', gameType:'balance' },
+      { id: 'bio', icon: '🌱', title: '생태 샘플 캡슐 회수', desc: '생명의 숲 복구에 필요한 샘플을 분류하세요.', x: 480, y: 390, xp: 16, crystals: 8, scene: 'inside:greenhouse', gameType:'classify', choices:['오염된 토양','건강한 종자','플라스틱 조각'] },
+      { id: 'cable', icon: '🔧', title: '파손된 배전 케이블 조사', desc: '올바른 단자끼리 연결해 전력선을 복구하세요.', x: 730, y: 390, xp: 14, crystals: 7, scene: 'inside:research', gameType:'wire' },
+      { id: 'water', icon: '💧', title: '정수 장치 상태 확인', desc: '압력 수치를 적정 범위로 조절하세요.', x: 480, y: 430, xp: 14, crystals: 7, scene: 'inside:command', gameType:'balance' },
       { id: 'drone', icon: '🛸', title: '정찰 드론 기록 회수', desc: '드론의 센서 기록을 분석해 고장 난 부품을 찾아내세요.', x: 155, y: 255, xp: 16, crystals: 8, scene: 'outside', gameType:'diagnose' },
-      { id: 'command-console', icon: '🖥️', title: '본부 제어 단말기 복구', desc: '전력망의 분기 스위치를 조작해 본부의 전력 회로를 복구하세요.', x: 420, y: 230, xp: 18, crystals: 9, scene: 'inside:command', gameType:'switchgrid' },
-      { id: 'command-battery', icon: '🔋', title: '비상 배터리 점검', desc: '배터리 충전량을 권장 범위에 맞추세요.', x: 690, y: 360, xp: 16, crystals: 8, scene: 'inside:command', gameType:'load' },
-      { id: 'command-circuit', icon: '🔌', title: '본부 회로 연결', desc: '끊어진 회로의 연결 순서를 맞춰 전력을 공급하세요.', x: 260, y: 365, xp: 18, crystals: 9, scene: 'inside:command', gameType:'connect' },
-      { id: 'command-priority', icon: '🚨', title: '비상 전력 우선순위 설정', desc: '전력 공급이 제한된 상황에서 반드시 유지해야 할 시설을 선택하세요.', x: 760, y: 260, xp: 20, crystals: 10, scene: 'inside:command', gameType:'priority' },
-      { id: 'solar-inverter', icon: '⚡', title: '인버터 오류 기록 복구', desc: '입력 전압과 출력 전압을 안정 범위로 조정하세요.', x: 420, y: 230, xp: 20, crystals: 10, scene: 'inside:solar', gameType:'balance' },
-      { id: 'solar-panel', icon: '🔆', title: '패널 배열 재정렬', desc: '발전 효율이 높은 패널 조합을 선택하세요.', x: 690, y: 360, xp: 18, crystals: 9, scene: 'inside:solar', gameType:'route' },
-      { id: 'solar-grid', icon: '🔧', title: '전력망 단자 수리', desc: '발전기와 저장 장치를 올바르게 연결하세요.', x: 260, y: 365, xp: 18, crystals: 9, scene: 'inside:solar', gameType:'switchgrid' },
-      { id: 'solar-renewable', icon: '🌤️', title: '재생 에너지 출력 조정', desc: '태양광과 풍력의 변동을 고려해 저장 장치까지 안정적으로 전력을 공급하세요.', x: 760, y: 260, xp: 22, crystals: 11, scene: 'inside:solar', gameType:'renewable' },
-      { id: 'lab-sample', icon: '🧪', title: '생태 분석기 데이터 회수', desc: '생태 복원에 필요한 샘플을 골라내세요.', x: 420, y: 230, xp: 20, crystals: 10, scene: 'inside:research', gameType:'diagnose' },
-      { id: 'lab-calibration', icon: '📊', title: '연구 장비 보정', desc: '분석기의 측정값을 기준 범위에 맞추세요.', x: 690, y: 360, xp: 18, crystals: 9, scene: 'inside:research', gameType:'balance' },
-      { id: 'lab-code', icon: '💾', title: '연구 데이터 복호화', desc: '기록 장치의 보안 코드를 해독하세요.', x: 260, y: 365, xp: 18, crystals: 9, scene: 'inside:research', gameType:'diagnose' },
-      { id: 'lab-efficiency', icon: '⚙️', title: '장비 효율 비교 실험', desc: '동일한 작업량을 처리하는 장비들의 소비 전력을 비교해 가장 효율적인 장비를 고르세요.', x: 760, y: 260, xp: 22, crystals: 11, scene: 'inside:research', gameType:'efficiency' },
-      { id: 'greenhouse-valve', icon: '🌿', title: '온실 급수 밸브 점검', desc: '급수 압력을 적정 범위로 조절하세요.', x: 420, y: 230, xp: 18, crystals: 9, scene: 'inside:greenhouse', gameType:'switchgrid' },
-      { id: 'greenhouse-seed', icon: '🌾', title: '종자 보관함 분류', desc: '복원에 적합한 종자를 선택하세요.', x: 690, y: 360, xp: 18, crystals: 9, scene: 'inside:greenhouse', gameType:'classify', choices:['시든 종자','건강한 종자','곰팡이 핀 종자'] },
-      { id: 'greenhouse-pipe', icon: '🚰', title: '관수 배관 연결', desc: '물탱크와 재배 구역의 배관을 연결하세요.', x: 260, y: 365, xp: 18, crystals: 9, scene: 'inside:greenhouse', gameType:'wire' },
-      { id: 'greenhouse-insulation', icon: '🧱', title: '온실 단열 보강', desc: '열 손실을 줄일 수 있는 보강 방법을 골라 온실의 에너지 낭비를 줄이세요.', x: 760, y: 260, xp: 20, crystals: 10, scene: 'inside:greenhouse', gameType:'insulate' },
-      { id: 'greenhouse-schedule', icon: '🗓️', title: '급수·환기 일정 조정', desc: '식물 상태와 외부 환경에 맞춰 장치 작동 순서를 정하세요.', x: 550, y: 420, xp: 20, crystals: 10, scene: 'inside:greenhouse', gameType:'schedule' }
+      { id: 'command-console', icon: '🖥️', title: '본부 제어 단말기 복구', desc: '전력망의 분기 스위치를 조작해 본부의 전력 회로를 복구하세요.', x: 260, y: 220, xp: 18, crystals: 9, scene: 'inside:command', gameType:'switchgrid' },
+      { id: 'command-battery', icon: '🔋', title: '비상 배터리 점검', desc: '배터리 충전량을 권장 범위에 맞추세요.', x: 700, y: 220, xp: 16, crystals: 8, scene: 'inside:command', gameType:'load' },
+      { id: 'command-circuit', icon: '🔌', title: '본부 회로 연결', desc: '끊어진 회로의 연결 순서를 맞춰 전력을 공급하세요.', x: 260, y: 385, xp: 18, crystals: 9, scene: 'inside:command', gameType:'connect' },
+      { id: 'command-priority', icon: '🚨', title: '비상 전력 우선순위 설정', desc: '전력 공급이 제한된 상황에서 반드시 유지해야 할 시설을 선택하세요.', x: 700, y: 385, xp: 20, crystals: 10, scene: 'inside:command', gameType:'priority' },
+      { id: 'solar-inverter', icon: '⚡', title: '인버터 오류 기록 복구', desc: '입력 전압과 출력 전압을 안정 범위로 조정하세요.', x: 250, y: 220, xp: 20, crystals: 10, scene: 'inside:solar', gameType:'balance' },
+      { id: 'solar-panel', icon: '🔆', title: '패널 배열 재정렬', desc: '발전 효율이 높은 패널 조합을 선택하세요.', x: 480, y: 220, xp: 18, crystals: 9, scene: 'inside:solar', gameType:'route' },
+      { id: 'solar-grid', icon: '🔧', title: '전력망 단자 수리', desc: '발전기와 저장 장치를 올바르게 연결하세요.', x: 250, y: 390, xp: 18, crystals: 9, scene: 'inside:solar', gameType:'switchgrid' },
+      { id: 'solar-renewable', icon: '🌤️', title: '재생 에너지 출력 조정', desc: '태양광과 풍력의 변동을 고려해 저장 장치까지 안정적으로 전력을 공급하세요.', x: 710, y: 220, xp: 22, crystals: 11, scene: 'inside:solar', gameType:'renewable' },
+      { id: 'lab-sample', icon: '🧪', title: '생태 분석기 데이터 회수', desc: '생태 복원에 필요한 샘플을 골라내세요.', x: 230, y: 220, xp: 20, crystals: 10, scene: 'inside:research', gameType:'diagnose' },
+      { id: 'lab-calibration', icon: '📊', title: '연구 장비 보정', desc: '분석기의 측정값을 기준 범위에 맞추세요.', x: 480, y: 220, xp: 18, crystals: 9, scene: 'inside:research', gameType:'balance' },
+      { id: 'lab-code', icon: '💾', title: '연구 데이터 복호화', desc: '기록 장치의 보안 코드를 해독하세요.', x: 480, y: 390, xp: 18, crystals: 9, scene: 'inside:research', gameType:'diagnose' },
+      { id: 'lab-efficiency', icon: '⚙️', title: '장비 효율 비교 실험', desc: '동일한 작업량을 처리하는 장비들의 소비 전력을 비교해 가장 효율적인 장비를 고르세요.', x: 730, y: 220, xp: 22, crystals: 11, scene: 'inside:research', gameType:'efficiency' },
+      { id: 'greenhouse-valve', icon: '🌿', title: '온실 급수 밸브 점검', desc: '급수 압력을 적정 범위로 조절하세요.', x: 230, y: 220, xp: 18, crystals: 9, scene: 'inside:greenhouse', gameType:'switchgrid' },
+      { id: 'greenhouse-seed', icon: '🌾', title: '종자 보관함 분류', desc: '복원에 적합한 종자를 선택하세요.', x: 480, y: 220, xp: 18, crystals: 9, scene: 'inside:greenhouse', gameType:'classify', choices:['시든 종자','건강한 종자','곰팡이 핀 종자'] },
+      { id: 'greenhouse-pipe', icon: '🚰', title: '관수 배관 연결', desc: '물탱크와 재배 구역의 배관을 연결하세요.', x: 730, y: 220, xp: 18, crystals: 9, scene: 'inside:greenhouse', gameType:'wire' },
+      { id: 'greenhouse-insulation', icon: '🧱', title: '온실 단열 보강', desc: '열 손실을 줄일 수 있는 보강 방법을 골라 온실의 에너지 낭비를 줄이세요.', x: 230, y: 390, xp: 20, crystals: 10, scene: 'inside:greenhouse', gameType:'insulate' },
+      { id: 'greenhouse-schedule', icon: '🗓️', title: '급수·환기 일정 조정', desc: '식물 상태와 외부 환경에 맞춰 장치 작동 순서를 정하세요.', x: 730, y: 390, xp: 20, crystals: 10, scene: 'inside:greenhouse', gameType:'schedule' }
     ];
 
     let state = loadState();
@@ -1168,7 +1168,7 @@
     }
 
     // 게임 화면 전체를 하나의 직사각형 평면처럼 회전하고 캔버스 안에 맞춘다.
-    const BASE_CAMERA_ANGLE = -5 * Math.PI / 180;
+    const BASE_CAMERA_ANGLE = 2 * Math.PI / 180;
     function baseCameraScale() {
       const c = Math.abs(Math.cos(BASE_CAMERA_ANGLE));
       const sn = Math.abs(Math.sin(BASE_CAMERA_ANGLE));
@@ -1232,7 +1232,7 @@
       ctx.fillStyle='#23392c';ctx.fillRect(395,32,190,27);ctx.fillStyle='#e5efcd';ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.fillText('LUMINA  RUINS',490,50);
       const renderQueue=[];
       const add=(x,y,draw)=>renderQueue.push({depth:x*0.14+y*0.70,draw});
-      const treePositions=[[65,95],[72,235],[75,470],[890,85],[900,300],[890,470],[570,420],[610,465],[370,455]];
+      const treePositions=[[65,95],[72,235],[75,470],[890,85],[900,300],[890,470]];
       treePositions.forEach(([tx,ty])=>add(tx,ty+27,()=>drawBaseTree(ctx,tx,ty)));
       [[185,300],[760,185],[805,455],[330,485],[535,215]].forEach(([lx,ly],i)=>add(lx,ly+16,()=>drawAbandonedLamp(ctx,lx,ly,timestamp,i)));
       { const site=buildingSites.command; add(site.doorX,site.doorY,()=>drawBaseBuilding(ctx,site.x,site.y,site.w,118,'#567c68','#b6cf91','COMMAND',site.depth)); }
@@ -1307,9 +1307,37 @@
       ctx.restore();
     }
 
+    function drawInteriorFurnishings(ctx, roomId, timestamp) {
+      ctx.fillStyle='#263632';ctx.fillRect(95,112,770,12);ctx.fillStyle='#708477';ctx.fillRect(95,112,770,3);
+      for(const x of [115,695]){ctx.fillStyle='#1b2927';ctx.fillRect(x,139,150,54);ctx.strokeStyle='#80988a';ctx.lineWidth=2;ctx.strokeRect(x,139,150,54);ctx.fillStyle='#9fc4a6';ctx.fillRect(x+12,151,42,25);ctx.fillStyle='#425c50';ctx.fillRect(x+63,151,72,7);ctx.fillRect(x+63,165,52,5);}
+      if(roomId==='command'){
+        ctx.fillStyle='#31443d';ctx.fillRect(365,130,230,64);
+        for(let i=0;i<3;i++){ctx.fillStyle=['#8fb5a0','#314d49','#9fba85'][i];ctx.fillRect(382+i*66,143,58,34);}
+        ctx.fillStyle='#d6dfbd';ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.fillText('POWER CONTROL',480,190);
+      } else if(roomId==='solar'){
+        ctx.fillStyle='#263b3c';ctx.fillRect(360,132,240,58);
+        for(let i=0;i<4;i++){ctx.fillStyle=i%2?'#5b9ba0':'#477b89';ctx.fillRect(372+i*55,142,45,34);ctx.strokeStyle='#b5d3c1';ctx.strokeRect(372+i*55,142,45,34);}
+        ctx.fillStyle='#b6c98f';ctx.fillRect(385,198,190,8);
+      } else if(roomId==='research'){
+        ctx.fillStyle='#344b47';ctx.fillRect(360,132,240,64);
+        for(let i=0;i<3;i++){ctx.fillStyle='rgba(126,183,168,.38)';ctx.fillRect(374+i*75,143,62,43);ctx.strokeStyle='#b7d4c1';ctx.strokeRect(374+i*75,143,62,43);}
+        for(let i=0;i<5;i++){ctx.fillStyle=['#9dbb87','#d0c47b','#8eb5b1','#a6a1c4','#c4d6ad'][i];ctx.fillRect(390+i*38,157,8,15);}
+      } else if(roomId==='greenhouse'){
+        ctx.fillStyle='#314638';ctx.fillRect(355,135,250,58);
+        for(let i=0;i<7;i++){const x=370+i*32;ctx.strokeStyle='#71945d';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,185);ctx.lineTo(x-5,150);ctx.stroke();ctx.fillStyle='#82b56d';ctx.beginPath();ctx.ellipse(x-7,157,8,4,-.5,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(x+5,168,8,4,.5,0,Math.PI*2);ctx.fill();}
+      } else if(roomId==='archive'){
+        for(const x of [330,430,530,630]){ctx.fillStyle='#35443f';ctx.fillRect(x,132,68,70);ctx.strokeStyle='#9aab91';ctx.strokeRect(x,132,68,70);for(let j=0;j<4;j++){ctx.fillStyle=j%2?'#8ea68e':'#b4b98a';ctx.fillRect(x+9,143+j*13,50,5);}}
+        ctx.fillStyle='#d2d9b4';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillText('DATA ARCHIVE',480,218);
+      } else if(roomId==='wind'){
+        ctx.fillStyle='#344a43';ctx.fillRect(380,138,200,55);ctx.strokeStyle='#9bb69e';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(480,150);ctx.lineTo(480,190);ctx.moveTo(460,170);ctx.lineTo(500,170);ctx.stroke();
+        ctx.fillStyle='#9fbf9a';ctx.fillRect(410,145,34,18);ctx.fillRect(516,145,34,18);ctx.fillStyle='#d6dfbd';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillText('WIND MONITOR',480,214);
+      }
+      ctx.strokeStyle='rgba(172,196,162,.22)';ctx.lineWidth=2;ctx.setLineDash([8,8]);ctx.beginPath();ctx.moveTo(105,215);ctx.lineTo(855,215);ctx.stroke();ctx.setLineDash([]);
+    }
+
     function drawInteriorWorld(ctx, timestamp) {
       const roomId = baseGame.scene.split(':')[1];
-      const roomNames = { command:'탐험대 본부', solar:'태양광 발전소', research:'에너지 연구소', greenhouse:'생태 온실' };
+      const roomNames = { command:'탐험대 본부', solar:'태양광 발전소', research:'에너지 연구소', greenhouse:'생태 온실', archive:'에너지 기록 보관소', wind:'풍력 관측소' };
       ctx.clearRect(0,0,960,540);
       ctx.fillStyle = '#101819'; ctx.fillRect(0,0,960,540);
       ctx.save();
@@ -1323,14 +1351,8 @@
       for(let y=80;y<465;y+=48) for(let x=80;x<885;x+=48){ctx.strokeStyle='rgba(190,200,175,.08)';ctx.strokeRect(x,y,48,48);}
       ctx.fillStyle='#111b1b';ctx.fillRect(360,52,240,42);
       ctx.fillStyle='#e4e8d4';ctx.font='bold 18px sans-serif';ctx.textAlign='center';ctx.fillText(roomNames[roomId]||'시설 내부',480,79);
-      // Furniture and machinery are raised prisms rather than flat rectangles.
-      drawIsoPrism(ctx,145,235,180,34,48,'#65796a','#465b50','#2d4038','#a5b89a');
-      drawIsoPrism(ctx,640,245,170,32,58,'#536f69','#3b554f','#293f3b','#9bb8a5');
-      drawIsoPrism(ctx,430,394,100,25,38,'#526e59','#3b5142','#293d33','#9bb78a');
-      ctx.fillStyle='#879b7c';ctx.fillRect(158,168,154,8);ctx.fillStyle='#789c8b';ctx.fillRect(654,169,142,8);ctx.fillStyle='#b9d8c3';ctx.fillRect(455,342,50,8);
-      if(roomId==='solar'){ctx.fillStyle='#d5c57d';ctx.fillRect(665,170,115,55);ctx.fillStyle='#394f58';ctx.fillRect(675,180,95,35);}
-      if(roomId==='research'){ctx.fillStyle='#6a8b83';ctx.fillRect(665,165,110,65);ctx.fillStyle='#b9d8c3';ctx.fillRect(700,180,40,35);}
-      if(roomId==='greenhouse'){for(let i=0;i<5;i++){ctx.fillStyle='#365f43';ctx.fillRect(650+i*28,170,16,52);ctx.fillStyle='#7ba66a';ctx.fillRect(654+i*28,160,8,18);}}
+      // Room-specific machinery is arranged along the rear wall, leaving the mission floor open.
+      drawInteriorFurnishings(ctx,roomId,timestamp);
       // objective terminals
       baseObjectives.filter(o=>o.scene===`inside:${roomId}`&&!state.baseTasks.includes(o.id)).forEach(o=>drawBaseObjective(ctx,o.x,o.y,o.id,o.title,timestamp));
       // exit marker
@@ -1353,7 +1375,7 @@
       const pulse=(Math.sin(timestamp/240)+1)*.5;
       ctx.save();ctx.fillStyle=`rgba(205,218,142,${.14+pulse*.12})`;ctx.beginPath();ctx.arc(x,y,22+pulse*3,0,Math.PI*2);ctx.fill();
       ctx.fillStyle='#d4d9ad';ctx.fillRect(x-10,y-8,20,16);ctx.fillStyle='#293b32';ctx.fillRect(x-6,y-5,12,13);
-      ctx.fillStyle='#f0e8b7';ctx.font='bold 9px sans-serif';ctx.textAlign='center';ctx.fillText(label,x,y+29);ctx.restore();
+      ctx.fillStyle='#f0e8b7';ctx.font='bold 9px sans-serif';ctx.textAlign='center';ctx.fillText(label,x,y-18);ctx.restore();
     }
 
     function drawBuildMarker(ctx,site,timestamp) {
