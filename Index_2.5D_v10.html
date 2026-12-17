@@ -809,7 +809,6 @@
       for (const [otherId,otherSite] of Object.entries(buildingSites)) {
         if (otherId !== id && state.builtBuildings.includes(otherId) && boundsOverlap(bounds,buildingSiteBounds(otherSite))) return false;
       }
-      if (isInsideBuildingFootprint(basePlayer.x,basePlayer.y,site,14)) return false;
       return true;
     }
 
@@ -900,6 +899,7 @@
           if (!canBuildAtSite(building.id)) { pendingBuildId = null; showToast('건설 구역이 확보되지 않아 건설을 취소했습니다.'); renderPage(); return; }
           state.crystals -= building.cost;
           state.builtBuildings.push(building.id);
+          relocatePlayerIfBlocked();
           addLog('🏗️', `현장 건설 완료: ${building.name}`);
           pendingBuildId = null;
           saveState(); updateHeader(); updateBaseHud();
@@ -953,7 +953,7 @@
         wire: { instruction:'왼쪽 전선 단자를 먼저 고른 뒤, 오른쪽에서 같은 색의 연결 지점을 선택하세요. 세 쌍을 모두 연결하면 성공입니다.', kicker:'WIRE REPAIR', content:'<div class="wire-board"><div class="wire-column"><button class="wire-port" data-wire-source="red">● 빨강</button><button class="wire-port" data-wire-source="blue">● 파랑</button><button class="wire-port" data-wire-source="yellow">● 노랑</button></div><div class="wire-column"><button class="wire-port" data-wire-target="yellow">노랑 단자</button><button class="wire-port" data-wire-target="red">빨강 단자</button><button class="wire-port" data-wire-target="blue">파랑 단자</button></div></div>' },
         route: { instruction:'각 전력 통로를 눌러 방향을 회전시키세요. 발전기에서 축전지까지 이어지는 세 구간의 방향을 맞추면 됩니다.', kicker:'POWER ROUTING', content:'<div class="mini-sequence" id="routeReadout"><span>발전기</span><span>└</span><span>┐</span><span>축전지</span></div><div class="mini-buttons"><button type="button" data-route="0">구간 1 회전</button><button type="button" data-route="1">구간 2 회전</button><button type="button" data-route="2">구간 3 회전</button></div><div class="mini-feedback">현재 방향: 0 / 0 / 0</div><button type="button" class="mini-submit" id="routeSubmit">전력 흐름 검사</button>' },
         switchgrid: { instruction:'목표 배열에 표시된 다섯 개의 주요 분기만 켜세요. 3×3 스위치를 맞춘 뒤 검사합니다. 화면에 표시된 목표 배열과 일치시켜야 합니다.', kicker:'GRID ISOLATION', content:`<div class="mini-sequence">${switchPattern.map(v=>`<span>${v?'●':'○'}</span>`).join('')}</div><div class="mini-grid" id="switchGrid">${Array.from({length:9},(_,i)=>`<button type="button" data-switch="${i}">○</button>`).join('')}</div><button type="button" class="mini-submit" id="switchSubmit">전력망 검사</button>` },
-        diagnose: { instruction:'각 모듈의 점검 버튼을 눌러 상태를 확인하세요. 고장 모듈을 찾으면 분리한 뒤 교체 부품을 장착하세요.', kicker:'DRONE MODULE REPAIR', content:`<div class="device-work-list">${diagnoseRows.map((row,i)=>`<div class="device-work"><div><b>드론 모듈 ${'ABC'[i]}</b><small class="module-status" data-module-status="${i}">점검 전</small></div><button type="button" data-inspect="${i}">점검</button></div>`).join('')}</div><div id="repairAction"></div>` },
+        diagnose: { instruction:'각 모듈의 점검 버튼을 눌러 상태를 확인하세요. 고장 모듈을 찾으면 분리한 뒤 교체 부품을 장착하세요.', kicker:'MODULE DIAGNOSTICS', content:`<div class="device-work-list">${diagnoseRows.map((row,i)=>`<div class="device-work"><div><b>${target.id==='drone'?'드론 모듈':target.id==='lab-sample'?'센서 모듈':'기록 장치 모듈'} ${'ABC'[i]}</b><small class="module-status" data-module-status="${i}">점검 전</small></div><button type="button" data-inspect="${i}">점검</button></div>`).join('')}</div><div id="repairAction"></div>` },
         load: { instruction:'총 12단위의 전력을 세 장치에 분배하세요. 통신 4, 조명 3, 저장 5 단위가 되도록 조정한 뒤 확인하세요.', kicker:'ENERGY ALLOCATION', content:`${['통신','조명','저장'].map((name,i)=>`<div class="load-row"><b>${name}</b><input type="range" min="0" max="12" value="${Math.max(0,loadTarget[i]-1)}" data-load="${i}"><span data-load-value="${i}">${Math.max(0,loadTarget[i]-1)}</span></div>`).join('')}<p>목표 분배: 통신 ${loadTarget[0]}, 조명 ${loadTarget[1]}, 저장 ${loadTarget[2]} (총 12)</p><button type="button" class="mini-submit" id="loadSubmit">분배 확인</button>` },
         leak: { instruction:'각 장치의 대기 전력 수치를 확인하세요. 비정상적으로 전력을 소비하는 장치의 차단 스위치를 내려 누수를 멈추세요.', kicker:'STANDBY POWER ISOLATION', content:`<div class="device-work-list">${leakValues.map((v,i)=>`<div class="device-work"><div><b>장치 ${'ABC'[i]}</b><small>대기 ${v.standby} kWh · 작동 ${v.active} kWh</small></div><button type="button" data-leak-switch="${i}">전원 켜짐</button></div>`).join('')}</div>` },
         efficiency: { instruction:'구동 출력을 조절하세요. 작업 성능은 80% 이상 유지하면서 소비 전력을 낮추는 설정을 찾아 적용하세요.', kicker:'DRIVE OUTPUT TUNING', content:`<div class="adjust-control"><button type="button" data-adjust="-5">−</button><span class="adjust-value" id="adjustValue">100%</span><button type="button" data-adjust="5">+</button></div><div class="meter-row"><b>작업 성능</b><div class="base-progress-track"><div class="base-progress-fill" id="workOutput" style="width:100%"></div></div><span id="workOutputText">100%</span></div><div class="meter-row"><b>소비 전력</b><div class="base-progress-track"><div class="base-progress-fill" id="workPower" style="width:100%"></div></div><span id="workPowerText">100%</span></div><button type="button" class="mini-submit" id="applyEfficiency">설정 적용</button>` },
@@ -972,7 +972,7 @@
       screen.appendChild(overlay);
       baseGame.miniGame = { target, overlay, gameType, sequence: shuffle([1,2,3]), input:[], locked:gameType==='sequence', wireSelection:null, wireDone:[], rotations:[0,0,0], timingTarget, leakCorrect, efficiencyCorrect, diagnoseCorrect, loadTarget, renewableTarget, switchPattern, classifyCorrect };
       const feedback = overlay.querySelector('#miniFeedback');
-      const succeed = () => { const game=baseGame?.miniGame; if(!game)return; game.locked=true; feedback.textContent='성공! 실제 작업을 진행합니다.'; window.setTimeout(()=>finishBaseMiniGame(),450); };
+      const succeed = () => { const game=baseGame?.miniGame; if(!game)return; game.locked=true; feedback.textContent='점검 및 복구가 완료되었습니다. 현장 작업을 진행합니다.'; window.setTimeout(()=>finishBaseMiniGame(),450); };
       if (gameType === 'unplug') {
         const disconnected=new Set();
         const loadNode=overlay.querySelector('#plugLoad');
@@ -1038,8 +1038,6 @@
         const pattern=[1,0,1,0,1,0,1,0,1];
         overlay.querySelectorAll('[data-switch]').forEach(button=>button.addEventListener('click',()=>{button.classList.toggle('active');button.textContent=button.classList.contains('active')?'●':'○';}));
         overlay.querySelector('#switchSubmit').addEventListener('click',()=>{const values=[...overlay.querySelectorAll('[data-switch]')].map(b=>b.classList.contains('active')?1:0);if(values.every((v,i)=>v===baseGame.miniGame.switchPattern[i]))succeed();else feedback.textContent='분기 상태가 목표 패턴과 다릅니다. 표시를 다시 확인하세요.';});
-      } else if (gameType === 'diagnose') {
-        overlay.querySelectorAll('[data-diagnose]').forEach(button=>button.addEventListener('click',()=>{if(Number(button.dataset.diagnose)===baseGame.miniGame.diagnoseCorrect)succeed();else feedback.textContent='이 장치는 정상 범위입니다. 온도와 경고 표시를 함께 확인하세요.';}));
       } else if (gameType === 'load') {
         overlay.querySelectorAll('[data-load]').forEach(input=>input.addEventListener('input',()=>{overlay.querySelector(`[data-load-value="${input.dataset.load}"]`).textContent=input.value;}));
         overlay.querySelector('#loadSubmit').addEventListener('click',()=>{const values=[...overlay.querySelectorAll('[data-load]')].map(input=>Number(input.value));if(values.join(',')===baseGame.miniGame.loadTarget.join(','))succeed();else feedback.textContent=`분배 합계 ${values.reduce((a,b)=>a+b,0)}/12. 목표 분배를 확인해 다시 조정하세요.`;});
@@ -1288,7 +1286,7 @@
       if(state.builtBuildings.includes('greenhouse')) { const site=buildingSites.greenhouse; add(site.doorX,site.doorY,()=>drawGreenhouse(ctx,site.x,site.y-75,site.depth)); }
       if(state.builtBuildings.includes('archive')) { const site=buildingSites.archive; add(site.doorX,site.doorY,()=>drawBaseBuilding(ctx,site.x,site.y,site.w,65,'#766b91','#c9b9e0','ARCHIVE',site.depth)); }
       if(state.builtBuildings.includes('wind')) { const site=buildingSites.wind; add(site.doorX,site.doorY,()=>drawWindTurbine(ctx,site.x+19,site.y-57,site.depth)); }
-      baseObjectives.filter(o=>o.scene==='outside'&&!state.baseTasks.includes(o.id)).forEach(o=>add(o.x,o.y+41,()=>drawBaseObjective(ctx,o.x,o.y,o.id,o.title,timestamp)));
+      baseObjectives.filter(o=>o.scene==='outside').forEach(o=>add(o.x,o.y+41,()=>drawBaseObjective(ctx,o.x,o.y,o.id,o.title,timestamp)));
       add(265,292,()=>drawBriefingConsole(ctx,265,252,timestamp));
       powerTargets.forEach(target=>add(target.x,target.y+38,()=>drawPowerLamp(ctx,target,timestamp)));
       Object.entries(buildingSites).forEach(([id,site])=>{
@@ -1297,9 +1295,7 @@
       if(pendingBuildId&&!state.builtBuildings.includes(pendingBuildId)&&buildingSites[pendingBuildId]){const site=buildingSites[pendingBuildId];add(site.doorX,site.doorY,()=>drawBuildMarker(ctx,site,timestamp));}
       add(basePlayer.x,basePlayer.y+20,()=>drawExplorer(ctx,basePlayer.x,basePlayer.y,basePlayer.direction,basePlayer.walkFrame));
       renderQueue.sort((a,b)=>a.depth-b.depth).forEach(item=>item.draw());
-      // Keep active mission labels readable even when the terminal itself is behind a tree.
-      baseObjectives.filter(o=>o.scene==='outside'&&!state.baseTasks.includes(o.id)).forEach(o=>drawObjectiveOverlayLabel(ctx,o));
-
+      // Objective labels are drawn once by drawBaseObjective; avoid a duplicate overlay label.
       ctx.fillStyle='rgba(5,10,13,.13)';ctx.fillRect(0,0,w,h);
       const vignette=ctx.createRadialGradient(w/2,h/2,120,w/2,h/2,590);vignette.addColorStop(0,'rgba(0,0,0,0)');vignette.addColorStop(1,'rgba(0,0,0,.34)');ctx.fillStyle=vignette;ctx.fillRect(0,0,w,h);
       ctx.restore();
@@ -1418,7 +1414,7 @@
       ctx.fillStyle='#111b1b';ctx.fillRect(360,52,240,42);ctx.strokeStyle='#899a7e';ctx.lineWidth=2;ctx.strokeRect(360,52,240,42);
       ctx.fillStyle='#e4e8d4';ctx.font='bold 18px sans-serif';ctx.textAlign='center';ctx.fillText(roomNames[roomId]||'시설 내부',480,79);
       // objective terminals
-      baseObjectives.filter(o=>o.scene===`inside:${roomId}`&&!state.baseTasks.includes(o.id)).forEach(o=>drawBaseObjective(ctx,o.x,o.y,o.id,o.title,timestamp));
+      baseObjectives.filter(o=>o.scene===`inside:${roomId}`).forEach(o=>drawBaseObjective(ctx,o.x,o.y,o.id,o.title,timestamp));
       // exit marker
       const pulse=(Math.sin(timestamp/220)+1)*.5;ctx.fillStyle=`rgba(218,198,123,${.25+pulse*.22})`;ctx.fillRect(430,455,100,28);ctx.fillStyle='#f0df9d';ctx.font='bold 12px sans-serif';ctx.fillText('EXIT · E',480,474);
       drawExplorer(ctx,basePlayer.x,basePlayer.y,basePlayer.direction,basePlayer.walkFrame);
@@ -1679,7 +1675,7 @@
       ctx.strokeStyle='#9cac8b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+14,y-22);ctx.lineTo(x+18,y-34);ctx.stroke();ctx.fillStyle=done?'#a9d99a':'rgba(238,226,139,'+(0.55+pulse*0.4)+')';ctx.beginPath();ctx.arc(x+18,y-35,3,0,Math.PI*2);ctx.fill();ctx.fillStyle='#9ba98a';ctx.fillRect(x-25,y-4,4,10);ctx.fillRect(x+21,y-4,4,10);
       ctx.fillStyle='#26382f';ctx.fillRect(x-18,y+38,36,4);
       ctx.font='bold 11px sans-serif';ctx.textAlign='center';const text=done?'DATA SECURED':label;const width=Math.min(210,Math.max(104,ctx.measureText(text).width+18));
-      ctx.fillStyle='rgba(13,24,19,.94)';ctx.fillRect(x-width/2,y+42,width,19);ctx.strokeStyle='rgba(207,224,174,.65)';ctx.lineWidth=1;ctx.strokeRect(x-width/2,y+42,width,19);ctx.fillStyle='#f0f5e6';ctx.fillText(text,x,y+55);
+      ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(10,18,14,.88)';ctx.strokeText(text,x,y+55);ctx.fillStyle='#ffffff';ctx.fillText(text,x,y+55);
       if(done){ctx.fillStyle='#e8f4d2';ctx.font='bold 17px sans-serif';ctx.fillText('✓',x+25,y-25);}
       ctx.restore();
     }
