@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111a1b">
+  <title>ENERGY FRONTIER · 2.5D EXPEDITION</title>
+  <style>
+    :root {
+      --bg: #101819;
+      --panel: #192526;
+      --panel-2: #202f2e;
+      --panel-3: #293a36;
+      --line: rgba(226, 239, 219, .10);
+      --text: #edf4e8;
+      --muted: #9eafa2;
+      --green: #9bc56a;
+      --green-2: #668d4b;
+      --gold: #e7c879;
+      --blue: #8ebac0;
+      --red: #d98975;
+      --radius: 18px;
+      --shadow: 0 18px 50px rgba(0, 0, 0, .20);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 75% 0%, #23332d 0, var(--bg) 42%);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif;
+      min-height: 100vh;
+    }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .app { min-height: 100vh; display: grid; grid-template-columns: 248px minmax(0, 1fr); }
+    .sidebar {
+      border-right: 1px solid var(--line); background: rgba(15, 23, 23, .82);
+      padding: 26px 16px; display: flex; flex-direction: column; gap: 28px;
+      position: sticky; top: 0; height: 100vh;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 0 9px; }
+    .brand-mark {
+      width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center;
+      background: linear-gradient(145deg, #b6d886, #63874e); color: #142017; font-size: 22px;
+      box-shadow: 0 7px 22px rgba(135, 179, 91, .18);
+    }
+    .brand-title { font-weight: 900; letter-spacing: .09em; font-size: 14px; }
+    .brand-sub { font-size: 10px; color: var(--muted); letter-spacing: .08em; margin-top: 3px; }
+    .nav-label { color: #71877a; font-size: 10px; font-weight: 800; letter-spacing: .16em; padding: 0 12px 8px; }
+    .nav { display: grid; gap: 6px; }
+    .nav-btn {
+      border: 0; background: transparent; color: var(--muted); width: 100%; text-align: left;
+      padding: 12px 13px; border-radius: 12px; display: flex; align-items: center; gap: 12px;
+      transition: .18s ease; font-weight: 650; font-size: 13px;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,.045); color: var(--text); }
+    .nav-btn.active { color: #eaf5db; background: linear-gradient(90deg, rgba(147,190,103,.20), rgba(147,190,103,.07)); box-shadow: inset 3px 0 var(--green); }
+    .nav-icon { width: 22px; text-align: center; font-size: 17px; }
+    .sidebar-bottom { margin-top: auto; }
+    .commander-card { background: var(--panel); border: 1px solid var(--line); border-radius: 15px; padding: 14px; }
+    .commander-row { display: flex; align-items: center; gap: 10px; }
+    .avatar { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: #344b3d; font-size: 20px; }
+    .commander-name { font-size: 12px; font-weight: 800; }
+    .commander-rank { color: var(--muted); font-size: 10px; margin-top: 3px; }
+    .main { min-width: 0; padding: 26px clamp(18px, 4vw, 54px) 56px; max-width: 1560px; width: 100%; margin: 0 auto; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 28px; }
+    .eyebrow { color: var(--green); font-size: 10px; font-weight: 900; letter-spacing: .18em; }
+    h1 { margin: 5px 0 0; font-size: clamp(23px, 3vw, 31px); letter-spacing: -.04em; }
+    .top-stats { display: flex; gap: 9px; flex-wrap: wrap; }
+    .stat-pill { background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 9px 13px; display: flex; gap: 8px; align-items: center; font-size: 12px; font-weight: 800; }
+    .stat-pill span { color: var(--muted); font-weight: 600; }
+    .view { animation: appear .24s ease; }
+    @keyframes appear { from { opacity: .45; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .grid { display: grid; gap: 18px; }
+    .home-grid { grid-template-columns: minmax(0, 1.55fr) minmax(280px, .9fr); align-items: start; }
+    .panel { background: linear-gradient(145deg, rgba(31,47,44,.96), rgba(23,35,35,.96)); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .panel-pad { padding: 20px; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .panel-title { font-size: 15px; font-weight: 850; letter-spacing: -.02em; }
+    .panel-note { color: var(--muted); font-size: 11px; margin-top: 4px; }
+    .text-btn { color: var(--green); background: none; border: 0; padding: 5px; font-size: 11px; font-weight: 800; }
+    .hero {
+      min-height: 340px; padding: 24px; overflow: hidden; position: relative;
+      background: linear-gradient(115deg, rgba(21,35,32,.96) 4%, rgba(34,57,44,.78) 56%, rgba(48,75,52,.5)),
+                  radial-gradient(circle at 78% 30%, #718d57 0, #344a3c 20%, transparent 45%);
+    }
+    .hero-copy { position: relative; z-index: 2; max-width: 390px; }
+    .tag { display: inline-flex; align-items: center; gap: 6px; color: #d4e9b9; background: rgba(151,190,112,.13); border: 1px solid rgba(168,206,130,.22); border-radius: 999px; padding: 6px 10px; font-size: 10px; font-weight: 800; letter-spacing: .08em; }
+    .hero h2 { font-size: clamp(25px, 3vw, 36px); line-height: 1.18; letter-spacing: -.05em; margin: 17px 0 10px; }
+    .hero p { color: #b8c9b6; line-height: 1.7; font-size: 12px; max-width: 340px; margin: 0; }
+    .hero-actions { display: flex; gap: 9px; margin-top: 22px; flex-wrap: wrap; }
+    .btn { border: 0; border-radius: 10px; padding: 11px 15px; font-size: 12px; font-weight: 850; transition: .18s ease; }
+    .btn-primary { color: #172116; background: var(--green); }
+    .btn-primary:hover { background: #b6d989; transform: translateY(-1px); }
+    .btn-secondary { color: var(--text); border: 1px solid var(--line); background: rgba(255,255,255,.06); }
+    .btn-secondary:hover { background: rgba(255,255,255,.11); }
+    .btn:disabled { opacity: .38; cursor: not-allowed; transform: none; }
+    .planet-scene { position: absolute; right: -4px; bottom: 0; width: 48%; height: 100%; min-width: 260px; pointer-events: none; }
+    .sun { position: absolute; width: 90px; height: 90px; border-radius: 50%; right: 18%; top: 12%; background: radial-gradient(circle at 35% 35%, #f1e4a7, #c3ad68 70%); box-shadow: 0 0 65px rgba(225,202,120,.18); }
+    .hill { position: absolute; bottom: -20px; border-radius: 50% 50% 0 0; transform: rotate(-7deg); }
+    .hill-back { width: 390px; height: 150px; right: -45px; background: #354e3f; }
+    .hill-front { width: 390px; height: 125px; right: 70px; bottom: -43px; background: #263f35; transform: rotate(10deg); }
+    .pixel-building { position: absolute; bottom: 84px; right: 23%; width: 75px; height: 74px; background: #9baf79; border: 5px solid #334839; box-shadow: 8px 8px 0 rgba(15,25,20,.25); }
+    .pixel-building:before { content: ''; position: absolute; width: 86px; height: 25px; left: -10px; top: -22px; background: #607f52; clip-path: polygon(50% 0,100% 100%,0 100%); }
+    .pixel-building:after { content: ''; position: absolute; width: 15px; height: 29px; left: 26px; bottom: 0; background: #50634d; }
+    .solar { position: absolute; bottom: 50px; right: 4%; width: 76px; height: 35px; background: repeating-linear-gradient(90deg, #7197a0 0 17px, #344f59 17px 20px), repeating-linear-gradient(0deg, transparent 0 14px, #344f59 14px 17px); border: 3px solid #344c49; transform: skewY(-12deg); }
+    .windmill { position: absolute; bottom: 130px; right: 8%; width: 5px; height: 95px; background: #c3c6a4; }
+    .windmill:before { content: '✣'; position: absolute; color: #d5d7b3; font-size: 54px; left: -23px; top: -35px; }
+    .progress-wrap { margin-top: 18px; }
+    .progress-label { display: flex; justify-content: space-between; color: var(--muted); font-size: 10px; margin-bottom: 7px; }
+    .progress { height: 7px; border-radius: 99px; background: rgba(0,0,0,.25); overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #82a958, #c5d98c); border-radius: inherit; transition: width .3s ease; }
+    .mission-list { display: grid; gap: 9px; }
+    .mission-row { display: flex; gap: 11px; align-items: center; padding: 12px; border-radius: 13px; background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.045); }
+    .mission-symbol { width: 38px; height: 38px; flex: 0 0 38px; border-radius: 11px; display: grid; place-items: center; background: #344b3a; font-size: 18px; }
+    .mission-info { min-width: 0; flex: 1; }
+    .mission-name { font-size: 12px; font-weight: 800; }
+    .mission-desc { color: var(--muted); font-size: 10px; margin-top: 4px; line-height: 1.5; }
+    .reward { color: var(--gold); font-size: 10px; white-space: nowrap; font-weight: 800; }
+    .section-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+    .mini-stat { padding: 16px; background: rgba(255,255,255,.035); border: 1px solid var(--line); border-radius: 14px; }
+    .mini-stat-label { color: var(--muted); font-size: 10px; }
+    .mini-stat-value { margin-top: 8px; font-size: 23px; font-weight: 900; letter-spacing: -.04em; }
+    .mini-stat-foot { color: #8da28f; font-size: 10px; margin-top: 4px; }
+    .page-intro { margin-bottom: 22px; }
+    .page-intro h2 { margin: 0; font-size: 25px; letter-spacing: -.04em; }
+    .page-intro p { color: var(--muted); font-size: 12px; line-height: 1.65; margin: 8px 0 0; }
+    .mission-grid, .building-grid, .area-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .mission-card, .building-card, .area-card { padding: 17px; border-radius: 16px; border: 1px solid var(--line); background: linear-gradient(145deg, #20312e, #192725); }
+    .card-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+    .card-icon { width: 43px; height: 43px; border-radius: 13px; background: #344b3c; display: grid; place-items: center; font-size: 21px; }
+    .pill { border-radius: 999px; padding: 5px 8px; background: rgba(255,255,255,.07); color: var(--muted); font-size: 9px; font-weight: 800; white-space: nowrap; }
+    .pill.easy { color: #b9d99b; background: rgba(133,186,99,.13); }
+    .pill.medium { color: #a9d0d4; background: rgba(113,176,184,.13); }
+    .pill.hard { color: #e5c58c; background: rgba(209,165,88,.13); }
+    .mission-card h3, .building-card h3, .area-card h3 { font-size: 14px; margin: 14px 0 6px; }
+    .mission-card p, .building-card p, .area-card p { color: var(--muted); font-size: 11px; line-height: 1.65; min-height: 36px; margin: 0; }
+    .card-bottom { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .card-reward { color: var(--gold); font-size: 10px; font-weight: 850; }
+    .small-btn { padding: 8px 11px; border-radius: 9px; font-size: 10px; }
+    .small-btn.done { background: rgba(137,181,105,.12); color: #b8d995; border: 1px solid rgba(137,181,105,.18); }
+    .base-scene { min-height: 230px; overflow: hidden; position: relative; border-radius: 16px; margin-bottom: 16px; background: linear-gradient(180deg, #30473f 0%, #526b4c 62%, #394e39 100%); }
+    .base-scene:before { content: ''; position: absolute; width: 150%; height: 120px; left: -20%; bottom: -60px; background: #2c4739; transform: rotate(-7deg); border-radius: 50%; }
+    .base-sun { position: absolute; right: 12%; top: 24px; width: 55px; height: 55px; background: #e4d292; border-radius: 50%; box-shadow: 0 0 45px rgba(230,211,145,.28); }
+    .base-structure { position: absolute; bottom: 48px; width: 68px; height: 55px; background: #b3c28d; border: 4px solid #364b3a; box-shadow: 7px 7px 0 rgba(18,32,24,.22); }
+    .base-structure:before { content: ''; position: absolute; left: -8px; top: -19px; width: 76px; height: 20px; background: #647e50; clip-path: polygon(50% 0,100% 100%,0 100%); }
+    .base-structure.one { left: 17%; }
+    .base-structure.two { left: 42%; transform: scale(.82); bottom: 38px; background: #91b4b0; }
+    .base-structure.three { left: 66%; transform: scale(.68); bottom: 34px; background: #c5b37e; }
+    .base-caption { position: absolute; top: 16px; left: 18px; color: #eef5de; font-size: 11px; font-weight: 850; text-shadow: 0 1px 4px rgba(0,0,0,.3); }
+    .building-card.built { border-color: rgba(151,194,112,.32); }
+    .building-status { font-size: 9px; color: var(--green); font-weight: 850; }
+    .area-card { min-height: 205px; position: relative; overflow: hidden; }
+    .area-card.locked { opacity: .7; filter: saturate(.65); }
+    .area-art { height: 82px; margin: -17px -17px 12px; display: grid; place-items: center; font-size: 37px; background: linear-gradient(135deg, #435f46, #263e37); }
+    .area-card:nth-child(2) .area-art { background: linear-gradient(135deg, #92784c, #4f4934); }
+    .area-card:nth-child(3) .area-art { background: linear-gradient(135deg, #3e7051, #233f39); }
+    .area-card:nth-child(4) .area-art { background: linear-gradient(135deg, #54727a, #34464f); }
+    .lab-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(260px, .85fr); gap: 16px; }
+    .input, .textarea { width: 100%; border: 1px solid var(--line); color: var(--text); background: rgba(0,0,0,.18); padding: 12px 13px; border-radius: 11px; outline: none; font-size: 12px; }
+    .textarea { min-height: 125px; resize: vertical; line-height: 1.6; }
+    .input:focus, .textarea:focus { border-color: rgba(155,197,106,.6); }
+    .helper { color: var(--muted); font-size: 10px; line-height: 1.6; }
+    .notice { border: 1px solid rgba(231,200,121,.2); background: rgba(231,200,121,.07); padding: 12px; border-radius: 11px; color: #d8c797; font-size: 10px; line-height: 1.65; }
+    .record-list { display: grid; gap: 9px; }
+    .record { display: flex; gap: 12px; align-items: center; padding: 13px; border-radius: 12px; background: rgba(255,255,255,.035); border: 1px solid var(--line); }
+    .record-icon { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: #344b3c; }
+    .record-text { flex: 1; font-size: 11px; font-weight: 750; }
+    .record-time { color: var(--muted); font-size: 9px; margin-top: 3px; }
+    .empty { color: var(--muted); text-align: center; padding: 30px 15px; font-size: 12px; line-height: 1.7; }
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 20px); background: #e6f0d8; color: #243322; padding: 11px 16px; border-radius: 11px; box-shadow: var(--shadow); font-size: 12px; font-weight: 850; opacity: 0; pointer-events: none; transition: .22s ease; z-index: 20; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .mobile-nav { display: none; }
+    .footer-note { color: #72847a; font-size: 9px; margin-top: 24px; line-height: 1.6; }
+
+    /* V3 readability, action progress and construction placement */
+    body, button, input, textarea { font-family: Inter, "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif; }
+    .base-interaction-prompt { font-size:13px; min-width:220px; }
+    .base-interaction-prompt small { font-size:11px; }
+    .base-objective-title { font-size:13px; }
+    .base-objective-desc { font-size:11px; }
+    .base-objective-state { font-size:11px; }
+    .base-game-help, .base-keyboard-help { font-size:12px; }
+    .base-action-btn { font-size:13px; }
+    .base-progress { position:absolute; z-index:7; left:50%; top:50%; transform:translate(-50%,-100%); width:116px; padding:5px 7px; border:1px solid rgba(230,245,215,.42); border-radius:7px; background:rgba(8,16,14,.88); box-shadow:0 3px 10px rgba(0,0,0,.35); color:#f3f7e9; text-align:center; pointer-events:none; }
+    .base-progress-title { font-size:9px; font-weight:900; margin-bottom:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .base-progress-track { height:5px; overflow:hidden; border-radius:99px; background:#35483a; }
+    .base-progress-fill { height:100%; width:0; background:linear-gradient(90deg,#9bc56a,#e5d68a); transition:width .06s linear; }
+    .base-progress-note { display:none; }
+    .base-build-banner { margin:0 0 12px; padding:12px 14px; border:1px solid rgba(231,200,121,.28); border-radius:12px; background:rgba(231,200,121,.08); color:#f0dfaa; font-size:13px; line-height:1.6; }
+    .base-build-banner strong { color:#fff1c6; }
+    .base-game-screen .base-progress { width:116px; max-width:116px; }
+    .base-map-chip, .base-interaction-prompt { font-size:12px; }
+    .base-map-chip span { font-size:11px; }
+    @media(max-width:700px) { .base-progress { width:86%; } .base-interaction-prompt { font-size:12px; } }
+
+    .mini-game-overlay{position:absolute;inset:0;z-index:8;display:grid;place-items:center;padding:14px;background:rgba(4,8,10,.78);backdrop-filter:blur(3px)}
+    .mini-game-panel{width:min(390px,94%);padding:18px;border:1px solid rgba(167,190,156,.32);border-radius:14px;background:linear-gradient(145deg,#202b2b,#101819);box-shadow:0 18px 55px rgba(0,0,0,.6);color:#e8eee5;text-align:center}
+    .mini-game-kicker{font-size:10px;letter-spacing:.16em;color:#a9b98f;font-weight:900}
+    .mini-game-panel h3{margin:7px 0;font-size:18px}.mini-game-panel p{margin:0 0 13px;color:#b2bdb2;font-size:12px;line-height:1.6}
+    .mini-sequence{display:flex;justify-content:center;gap:9px;margin:13px 0;min-height:40px;align-items:center}
+    .mini-sequence span{width:34px;height:34px;display:grid;place-items:center;border:1px solid #66756b;border-radius:8px;background:#2b3935;font-weight:900;color:#e8e5bd}
+    .mini-buttons{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}.mini-buttons button{width:62px;height:54px;border:1px solid #78877b;border-radius:10px;background:#34433e;color:#f4f1d8;font-size:18px;font-weight:900}.mini-buttons button:hover{background:#53664f}.mini-buttons button:disabled{opacity:.45}
+    .mini-submit{display:block;margin:8px auto 0;padding:9px 18px;border:1px solid #9caf8b;border-radius:9px;background:#52664e;color:#fff;font-weight:800;cursor:pointer}.mini-choice button{font-size:12px;line-height:1.35;padding:5px}
+    .mini-feedback{min-height:20px;margin-top:11px;color:#d4c98e;font-size:11px}.mini-cancel{margin-top:9px;border:0;background:transparent;color:#aab8ac;font-size:11px;text-decoration:underline}
+
+    .mini-game-overlay{overflow:auto}
+    .mini-game-panel.wide{width:min(760px,96%);max-height:calc(100% - 20px);overflow:auto;padding:24px}
+    .mini-game-panel.wide h3{font-size:22px}
+    .mini-game-panel.wide p{font-size:14px;max-width:650px;margin:0 auto 18px}
+    .mini-game-panel.wide .mini-feedback{font-size:13px;min-height:24px}
+    .mini-game-panel.wide .wire-board{max-width:520px;gap:48px}
+    .mini-game-panel.wide .wire-port{padding:16px;font-size:14px}
+    .mini-game-panel.wide .mission-choice-list{max-width:620px;margin:18px auto}
+    .mini-game-panel.wide .mission-choice-list button{padding:15px;font-size:14px}
+    .timing-meter{position:relative;width:min(520px,90%);height:28px;margin:28px auto 18px;border:1px solid #718276;border-radius:99px;background:linear-gradient(90deg,#3c4540,#273b32);overflow:hidden}
+    .timing-target{position:absolute;top:0;bottom:0;background:rgba(171,211,126,.48);border-left:2px solid #d9efad;border-right:2px solid #d9efad}
+    .timing-cursor{position:absolute;top:-3px;bottom:-3px;left:0;width:5px;border-radius:4px;background:#fff2a8;box-shadow:0 0 12px #fff0a0;animation:timingSweep 1.65s ease-in-out infinite alternate}
+    @keyframes timingSweep{from{left:0}to{left:calc(100% - 5px)}}
+    .timing-scale{display:flex;justify-content:space-between;width:min(520px,90%);margin:-10px auto 12px;color:#9eafa2;font-size:11px}
+    .wire-board{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:14px auto;max-width:310px}.wire-column{display:grid;gap:8px}.wire-port{padding:10px 8px;border:1px solid #61756a;border-radius:9px;background:#2d3e38;color:#edf2df;font-size:11px;font-weight:800}.wire-port.selected{outline:2px solid #e6d78d;background:#536448}.wire-port.done{border-color:#8bbd83;background:#294b38}.mini-grid{display:grid;grid-template-columns:repeat(3,54px);gap:7px;justify-content:center;margin:14px auto}.mini-grid button{height:48px;border:1px solid #63776b;border-radius:8px;background:#2d3d38;color:#e8efdb;font-size:18px}.mini-grid button.active{background:#718c58;color:#fff}.mini-submit{padding:9px 16px;border:1px solid #829b72;border-radius:9px;background:#526c4c;color:#fff;font-weight:800}.load-row{display:grid;grid-template-columns:75px 1fr 28px;gap:8px;align-items:center;margin:10px 0;font-size:11px}.load-row input{width:100%;accent-color:#b9d48c}
+    .mission-choice-list{display:grid;grid-template-columns:1fr;gap:7px;margin:12px auto;max-width:320px;text-align:left}.mission-choice-list button{padding:10px 12px;border:1px solid #61756a;border-radius:9px;background:#2b3c36;color:#edf2df;font-size:11px;font-weight:750;text-align:left}.mission-choice-list button.selected{border-color:#c5d98c;background:#465b40;box-shadow:inset 3px 0 #c5d98c}.mission-choice-list button.correct{border-color:#8bbd83;background:#294b38}.meter-row{display:grid;grid-template-columns:72px 1fr 30px;gap:8px;align-items:center;margin:9px 0;font-size:11px}.meter-row input{width:100%;accent-color:#b9d48c}
+    /* Playable base map */
+    .base-game-panel { overflow: hidden; }
+    .base-game-topline { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
+    .base-game-topline .panel-note { margin-top:4px; }
+    .base-game-screen { position:relative; overflow:hidden; border:1px solid rgba(226,239,219,.15); border-radius:15px; background:#252e2d; box-shadow: inset 0 0 0 5px rgba(5,10,10,.45); }
+    #baseGameCanvas { display:block; width:100%; aspect-ratio:16/9; image-rendering:pixelated; touch-action:none; outline:none; }
+    #baseGameCanvas:focus-visible { outline:2px solid var(--green); outline-offset:-3px; }
+    .base-map-hud { position:absolute; top:12px; left:12px; right:12px; display:flex; justify-content:space-between; align-items:flex-start; gap:8px; pointer-events:none; }
+    .base-map-chip { padding:8px 11px; border:1px solid rgba(235,247,224,.18); border-radius:10px; background:rgba(18,32,25,.78); color:#f0f6e7; box-shadow:0 4px 14px rgba(0,0,0,.16); backdrop-filter:blur(6px); font-size:10px; font-weight:850; }
+    .base-map-chip span { color:#c4d6b6; font-weight:650; }
+    .base-interaction-prompt { position:absolute; left:50%; bottom:12px; transform:translateX(-50%); min-width:190px; max-width:calc(100% - 24px); padding:9px 13px; border:1px solid rgba(224,241,203,.24); border-radius:12px; background:rgba(15,27,23,.88); color:#f3f7e9; text-align:center; font-size:11px; font-weight:800; box-shadow:0 5px 20px rgba(0,0,0,.2); pointer-events:none; }
+    .base-interaction-prompt small { display:block; color:#bdd1ad; font-size:9px; font-weight:600; margin-top:3px; }
+    .base-game-lower { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(250px,.85fr); gap:14px; margin-top:14px; }
+    .base-objective-list { display:grid; gap:8px; }
+    .base-objective-row { display:flex; align-items:center; gap:10px; padding:10px 11px; background:rgba(255,255,255,.035); border:1px solid var(--line); border-radius:11px; }
+    .base-objective-icon { width:34px; height:34px; display:grid; place-items:center; flex:0 0 34px; border-radius:10px; background:#344b3c; font-size:17px; }
+    .base-objective-copy { flex:1; min-width:0; }
+    .base-objective-title { font-size:11px; font-weight:850; }
+    .base-objective-desc { color:var(--muted); font-size:9px; line-height:1.45; margin-top:3px; }
+    .base-objective-state { color:#a9c98a; font-size:9px; font-weight:850; white-space:nowrap; }
+    .base-objective-row.done { border-color:rgba(151,194,112,.23); background:rgba(137,181,105,.07); }
+    .base-controls { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-top:12px; }
+    .base-keyboard-help { color:var(--muted); font-size:10px; line-height:1.7; }
+    .base-key { display:inline-grid; place-items:center; min-width:23px; height:23px; padding:0 5px; margin:0 2px; color:#e7efde; background:#34433b; border:1px solid rgba(255,255,255,.12); border-radius:6px; font-weight:850; }
+    .base-action-btn { min-width:142px; padding:12px 16px; border-radius:11px; border:1px solid rgba(190,220,151,.28); background:linear-gradient(135deg,#a9d17a,#7ea957); color:#1d2c1d; font-size:11px; font-weight:950; box-shadow:0 5px 15px rgba(0,0,0,.15); }
+    .base-action-btn:active { transform:translateY(1px); }
+    .base-touch-controls { display:none; align-items:center; justify-content:space-between; gap:14px; margin-top:12px; }
+    .base-dpad { display:grid; grid-template-columns:42px 42px 42px; grid-template-rows:42px 42px; gap:4px; }
+    .base-dpad button { border:1px solid rgba(215,235,205,.18); border-radius:10px; background:#263b32; color:#edf6e5; font-size:16px; font-weight:900; touch-action:none; user-select:none; -webkit-user-select:none; }
+    .base-dpad [data-move="up"] { grid-column:2; grid-row:1; }
+    .base-dpad [data-move="left"] { grid-column:1; grid-row:2; }
+    .base-dpad [data-move="down"] { grid-column:2; grid-row:2; }
+    .base-dpad [data-move="right"] { grid-column:3; grid-row:2; }
+    .base-game-help { color:var(--muted); font-size:10px; line-height:1.65; }
+    .base-game-help strong { color:#dcebd0; }
+    .base-buildings { margin-top:18px; }
+    .base-map-legend { display:flex; flex-wrap:wrap; gap:8px; margin-top:11px; color:var(--muted); font-size:9px; }
+    .base-map-legend span { display:inline-flex; align-items:center; gap:5px; }
+    .base-map-legend i { width:7px; height:7px; border-radius:50%; background:#d6d987; box-shadow:0 0 8px rgba(214,217,135,.5); }
+    .base-map-legend span:nth-child(2) i { background:#9bc9d2; }
+    .base-map-legend span:nth-child(3) i { background:#d8b77a; }
+    @media (max-width:700px) {
+      .base-game-lower { grid-template-columns:1fr; }
+      .base-game-topline { align-items:flex-start; }
+      .base-map-hud { top:7px; left:7px; right:7px; }
+      .base-map-chip { padding:6px 8px; font-size:9px; }
+      .base-interaction-prompt { bottom:7px; padding:7px 10px; font-size:10px; }
+      .base-controls { display:none; }
+      .base-touch-controls { display:flex; }
+      .base-action-btn { min-width:120px; min-height:54px; }
+      .base-dpad { grid-template-columns:40px 40px 40px; grid-template-rows:40px 40px; }
+    }
+
+    @media (max-width: 980px) {
+      .app { grid-template-columns: 205px minmax(0,1fr); }
+      .home-grid, .lab-layout { grid-template-columns: 1fr; }
+      .planet-scene { opacity: .75; }
+    }
+    @media (max-width: 700px) {
+      .app { display: block; padding-bottom: 74px; }
+      .sidebar { display: none; }
+      .main { padding: 19px 15px 32px; }
+      .topbar { align-items: flex-start; flex-direction: column; margin-bottom: 19px; }
+      .top-stats { width: 100%; }
+      .stat-pill { flex: 1; justify-content: center; }
+      .hero { min-height: 355px; padding: 19px; }
+      .hero-copy { max-width: 100%; }
+      .hero p { max-width: 250px; }
+      .planet-scene { width: 100%; min-width: 0; opacity: .5; }
+      .section-grid { grid-template-columns: 1fr 1fr; }
+      .section-grid .mini-stat:last-child { grid-column: span 2; }
+      .mission-grid, .building-grid, .area-grid { grid-template-columns: 1fr; }
+      .mobile-nav { display: grid; grid-template-columns: repeat(6,1fr); position: fixed; z-index: 10; bottom: 0; left: 0; right: 0; background: rgba(15,23,23,.96); border-top: 1px solid var(--line); padding: 8px 4px calc(8px + env(safe-area-inset-bottom)); backdrop-filter: blur(15px); }
+      .mobile-nav .nav-btn { display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: 7px 2px; font-size: 9px; text-align: center; }
+      .mobile-nav .nav-icon { font-size: 17px; }
+      .base-scene { min-height: 190px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">⚡</div>
+        <div><div class="brand-title">ENERGY FRONTIER</div><div class="brand-sub">RESTORE THE PLANET</div></div>
+      </div>
+      <div>
+        <div class="nav-label">COMMAND CENTER</div>
+        <nav class="nav" id="sideNav">
+          <button class="nav-btn active" data-page="home"><span class="nav-icon">⌂</span>기지</button>
+          <button class="nav-btn" data-page="missions"><span class="nav-icon">▤</span>미션</button>
+          <button class="nav-btn" data-page="base"><span class="nav-icon">⌂</span>기지 탐험</button>
+          <button class="nav-btn" data-page="explore"><span class="nav-icon">◎</span>탐험</button>
+          <button class="nav-btn" data-page="lab"><span class="nav-icon">✧</span>AI 연구소</button>
+          <button class="nav-btn" data-page="records"><span class="nav-icon">◷</span>활동 기록</button>
+        </nav>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="commander-card">
+          <div class="commander-row"><div class="avatar">🧑‍🚀</div><div><div class="commander-name">탐험대장</div><div class="commander-rank" id="sideLevel">LV. 1 · 신입 탐험대원</div></div></div>
+        </div>
+        <div class="footer-note">ENERGY FRONTIER<br>현실의 작은 실천으로 행성을 복구하세요.</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><div class="eyebrow">LUMINA PLANET / FIELD OPERATION</div><h1 id="pageTitle">기지 상황실</h1></div>
+        <div class="top-stats">
+          <div class="stat-pill">⚡ <strong id="topEnergy">30</strong> <span>에너지 결정</span></div>
+          <div class="stat-pill">✦ <strong id="topXp">0</strong> <span>경험치</span></div>
+          <div class="stat-pill">◈ <strong id="topLevel">1</strong> <span>레벨</span></div>
+        </div>
+      </header>
+      <div id="view" class="view"></div>
+    </main>
+
+    <nav class="mobile-nav" id="mobileNav">
+      <button class="nav-btn active" data-page="home"><span class="nav-icon">⌂</span>기지</button>
+      <button class="nav-btn" data-page="missions"><span class="nav-icon">▤</span>미션</button>
+      <button class="nav-btn" data-page="base"><span class="nav-icon">▦</span>기지</button>
+      <button class="nav-btn" data-page="explore"><span class="nav-icon">◎</span>탐험</button>
+      <button class="nav-btn" data-page="lab"><span class="nav-icon">✧</span>AI</button>
+      <button class="nav-btn" data-page="records"><span class="nav-icon">◷</span>기록</button>
+    </nav>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    'use strict';
+
+    const STORAGE_KEY = 'energyFrontierSave_v1';
+    const missions = [
+      { id: 'light-check', icon: '💡', category: '조명 절약', title: '불필요한 조명 확인하기', desc: '내가 관리하는 공간에서 사용하지 않는 조명이 있는지 살펴보고, 안전하게 끌 수 있는 조명을 정리해 보세요.', difficulty: '일반', xp: 10, crystals: 5 },
+      { id: 'monitor-sleep', icon: '🖥️', category: '전자기기', title: '모니터 절전 설정 확인', desc: '개인 컴퓨터의 화면 자동 끄기 또는 절전 설정을 확인해 보세요.', difficulty: '고급', xp: 25, crystals: 10 },
+      { id: 'daylight', icon: '☀️', category: '생활 습관', title: '자연광 활용하기', desc: '자연광만으로 충분히 밝은 시간과 장소가 있는지 관찰해 보세요.', difficulty: '일반', xp: 10, crystals: 5 },
+      { id: 'standby', icon: '🔌', category: '전자기기', title: '대기전력 알아보기', desc: '집에서 대기전력이 발생할 수 있는 기기를 찾아보고, 안전한 절전 방법을 알아보세요.', difficulty: '고급', xp: 25, crystals: 10 },
+      { id: 'classroom', icon: '🏫', category: '관찰 미션', title: '교실 에너지 사용 관찰', desc: '수업이나 쉬는 시간에 교실의 조명과 전자기기 사용 모습을 관찰하고 개선점을 기록해 보세요.', difficulty: '도전', xp: 50, crystals: 20 },
+      { id: 'weekly-plan', icon: '📋', category: '생활 습관', title: '나만의 절약 계획 세우기', desc: '앞으로 일주일 동안 실천할 수 있는 안전한 에너지 절약 행동 세 가지를 정리해 보세요.', difficulty: '도전', xp: 50, crystals: 20 },
+      { id: 'charger', icon: '🔋', category: '전자기기', title: '충전 완료 기기 확인', desc: '충전이 끝난 기기가 있는지 확인하고 안전하게 충전 상태를 정리해 보세요.', difficulty: '일반', xp: 12, crystals: 6 },
+      { id: 'standby-log', icon: '📟', category: '관찰 미션', title: '대기전력 의심 기기 기록', desc: '전원을 끈 뒤에도 표시등이 켜져 있는 기기를 관찰하고 기록해 보세요.', difficulty: '고급', xp: 22, crystals: 9 },
+      { id: 'sunlight-check', icon: '🪟', category: '생활 습관', title: '창가 자연광 관찰', desc: '자연광을 활용할 수 있는 시간과 공간을 찾아 기록해 보세요.', difficulty: '일반', xp: 12, crystals: 6 },
+      { id: 'cooling', icon: '🌡️', category: '냉난방', title: '냉난방 설정 점검', desc: '냉난방 기기의 권장 설정과 문·창문 상태를 확인해 보세요.', difficulty: '고급', xp: 22, crystals: 9 },
+      { id: 'energy-label', icon: '🏷️', category: '에너지 정보', title: '에너지소비효율등급 알아보기', desc: '가전제품의 에너지소비효율등급 표시가 무엇을 의미하는지 알아보세요.', difficulty: '도전', xp: 35, crystals: 14 }
+    ];
+
+    const buildings = [
+      { id: 'command', icon: '🏠', name: '탐험대 본부', desc: '루미나 행성 복구 작전의 중심 시설입니다.', cost: 0, requiredLevel: 1 },
+      { id: 'solar', icon: '☀️', name: '태양광 발전소', desc: '태양 에너지를 연구하는 기초 발전 시설입니다.', cost: 20, requiredLevel: 1 },
+      { id: 'research', icon: '🔬', name: '에너지 연구소', desc: '새로운 에너지 기술과 미션을 연구합니다.', cost: 45, requiredLevel: 2 },
+      { id: 'greenhouse', icon: '🌱', name: '생태 온실', desc: '황폐해진 행성의 생태계 복구를 준비합니다.', cost: 60, requiredLevel: 3 },
+      { id: 'wind', icon: '🌬️', name: '풍력 관측소', desc: '바람의 흐름과 풍력 에너지를 관찰합니다.', cost: 80, requiredLevel: 4 },
+      { id: 'archive', icon: '📡', name: '에너지 기록 보관소', desc: '탐험 기록과 에너지 연구 자료를 보관합니다.', cost: 100, requiredLevel: 5 }
+    ];
+
+    // 건물마다 고정된 건설 구역을 지정해 선택한 시설이 그 위치에 나타나도록 합니다.
+    const buildingSites = {
+      // Every building uses one shared ground footprint for drawing, collision and its entrance.
+      // The entrance is placed just beyond the front edge of that footprint.
+      command: { x:125, y:90, w:215, depth:34, doorX:215.5, doorY:142 },
+      solar: { x:520, y:90, w:125, depth:28, doorX:568.5, doorY:136 },
+      research: { x:650, y:345, w:145, depth:30, doorX:708, doorY:393 },
+      greenhouse: { x:340, y:440, w:145, depth:30, doorX:398, doorY:488 },
+      wind: { x:856, y:317, w:38, depth:18, doorX:866, doorY:353 },
+      archive: { x:365, y:90, w:105, depth:26, doorX:405, doorY:134 }
+    };
+
+    const areas = [
+      { id: 'plain', icon: '🌾', name: '황폐한 평원', desc: '탐험대가 처음 도착한 지역입니다. 복구 작전의 출발점입니다.', cost: 0, level: 1 },
+      { id: 'desert', icon: '🏜️', name: '태양의 사막', desc: '강한 햇빛이 내리쬐는 지역으로 태양광 연구에 적합합니다.', cost: 50, level: 2 },
+      { id: 'forest', icon: '🌳', name: '생명의 숲', desc: '생태계 복구와 자연환경 연구가 진행될 지역입니다.', cost: 90, level: 3 },
+      { id: 'highland', icon: '⛰️', name: '바람의 고원', desc: '강한 바람이 부는 고원으로 풍력 연구를 진행합니다.', cost: 130, level: 5 }
+    ];
+
+    const baseObjectives = [
+      { id: 'relay', icon: '📡', title: '통신 중계기 데이터 회수', desc: '오래된 중계기의 배선 단자를 올바르게 연결해 복구 신호를 수집하세요.', x: 480, y: 235, xp: 12, crystals: 6, scene: 'outside', gameType:'wire' },
+      { id: 'leak-hunt', icon: '🕵️', title: '전력 누수 원인 추적', desc: '장치별 소비 기록을 비교해 비정상적으로 전력을 사용하는 설비를 찾아내세요.', x: 360, y: 300, xp: 18, crystals: 9, scene: 'outside', gameType:'leak' },
+      { id: 'efficiency-check', icon: '📉', title: '고효율 장치 선별', desc: '같은 기능을 수행하는 장치 중 에너지 소비가 가장 적은 장치를 선택하세요.', x: 710, y: 400, xp: 18, crystals: 9, scene: 'outside', gameType:'efficiency' },
+      { id: 'solar', icon: '☀️', title: '태양광 배열 조사', desc: '태양광 패널의 상태 데이터를 확보하세요.', x: 770, y: 235, xp: 12, crystals: 6, scene: 'outside', gameType:'balance' },
+      { id: 'bio', icon: '🌱', title: '생태 샘플 캡슐 회수', desc: '생명의 숲 복구에 필요한 샘플을 분류하세요.', x: 270, y: 420, xp: 16, crystals: 8, scene: 'outside', gameType:'classify', choices:['오염된 토양','건강한 종자','플라스틱 조각'] },
+      { id: 'cable', icon: '🔧', title: '파손된 배전 케이블 조사', desc: '올바른 단자끼리 연결해 전력선을 복구하세요.', x: 610, y: 440, xp: 14, crystals: 7, scene: 'outside', gameType:'wire' },
+      { id: 'water', icon: '💧', title: '정수 장치 상태 확인', desc: '압력 수치를 적정 범위로 조절하세요.', x: 835, y: 445, xp: 14, crystals: 7, scene: 'outside', gameType:'balance' },
+      { id: 'drone', icon: '🛸', title: '정찰 드론 기록 회수', desc: '드론의 센서 기록을 분석해 고장 난 부품을 찾아내세요.', x: 155, y: 255, xp: 16, crystals: 8, scene: 'outside', gameType:'diagnose' },
+      { id: 'command-console', icon: '🖥️', title: '본부 제어 단말기 복구', desc: '전력망의 분기 스위치를 조작해 본부의 전력 회로를 복구하세요.', x: 420, y: 230, xp: 18, crystals: 9, scene: 'inside:command', gameType:'switchgrid' },
+      { id: 'command-battery', icon: '🔋', title: '비상 배터리 점검', desc: '배터리 충전량을 권장 범위에 맞추세요.', x: 690, y: 360, xp: 16, crystals: 8, scene: 'inside:command', gameType:'load' },
+      { id: 'command-circuit', icon: '🔌', title: '본부 회로 연결', desc: '끊어진 회로의 연결 순서를 맞춰 전력을 공급하세요.', x: 260, y: 365, xp: 18, crystals: 9, scene: 'inside:command', gameType:'connect' },
+      { id: 'command-priority', icon: '🚨', title: '비상 전력 우선순위 설정', desc: '전력 공급이 제한된 상황에서 반드시 유지해야 할 시설을 선택하세요.', x: 760, y: 260, xp: 20, crystals: 10, scene: 'inside:command', gameType:'priority' },
+      { id: 'solar-inverter', icon: '⚡', title: '인버터 오류 기록 복구', desc: '입력 전압과 출력 전압을 안정 범위로 조정하세요.', x: 420, y: 230, xp: 20, crystals: 10, scene: 'inside:solar', gameType:'balance' },
+      { id: 'solar-panel', icon: '🔆', title: '패널 배열 재정렬', desc: '발전 효율이 높은 패널 조합을 선택하세요.', x: 690, y: 360, xp: 18, crystals: 9, scene: 'inside:solar', gameType:'route' },
+      { id: 'solar-grid', icon: '🔧', title: '전력망 단자 수리', desc: '발전기와 저장 장치를 올바르게 연결하세요.', x: 260, y: 365, xp: 18, crystals: 9, scene: 'inside:solar', gameType:'switchgrid' },
+      { id: 'solar-renewable', icon: '🌤️', title: '재생 에너지 출력 조정', desc: '태양광과 풍력의 변동을 고려해 저장 장치까지 안정적으로 전력을 공급하세요.', x: 760, y: 260, xp: 22, crystals: 11, scene: 'inside:solar', gameType:'renewable' },
+      { id: 'lab-sample', icon: '🧪', title: '생태 분석기 데이터 회수', desc: '생태 복원에 필요한 샘플을 골라내세요.', x: 420, y: 230, xp: 20, crystals: 10, scene: 'inside:research', gameType:'diagnose' },
+      { id: 'lab-calibration', icon: '📊', title: '연구 장비 보정', desc: '분석기의 측정값을 기준 범위에 맞추세요.', x: 690, y: 360, xp: 18, crystals: 9, scene: 'inside:research', gameType:'balance' },
+      { id: 'lab-code', icon: '💾', title: '연구 데이터 복호화', desc: '기록 장치의 보안 코드를 해독하세요.', x: 260, y: 365, xp: 18, crystals: 9, scene: 'inside:research', gameType:'diagnose' },
+      { id: 'lab-efficiency', icon: '⚙️', title: '장비 효율 비교 실험', desc: '동일한 작업량을 처리하는 장비들의 소비 전력을 비교해 가장 효율적인 장비를 고르세요.', x: 760, y: 260, xp: 22, crystals: 11, scene: 'inside:research', gameType:'efficiency' },
+      { id: 'greenhouse-valve', icon: '🌿', title: '온실 급수 밸브 점검', desc: '급수 압력을 적정 범위로 조절하세요.', x: 420, y: 230, xp: 18, crystals: 9, scene: 'inside:greenhouse', gameType:'switchgrid' },
+      { id: 'greenhouse-seed', icon: '🌾', title: '종자 보관함 분류', desc: '복원에 적합한 종자를 선택하세요.', x: 690, y: 360, xp: 18, crystals: 9, scene: 'inside:greenhouse', gameType:'classify', choices:['시든 종자','건강한 종자','곰팡이 핀 종자'] },
+      { id: 'greenhouse-pipe', icon: '🚰', title: '관수 배관 연결', desc: '물탱크와 재배 구역의 배관을 연결하세요.', x: 260, y: 365, xp: 18, crystals: 9, scene: 'inside:greenhouse', gameType:'wire' },
+      { id: 'greenhouse-insulation', icon: '🧱', title: '온실 단열 보강', desc: '열 손실을 줄일 수 있는 보강 방법을 골라 온실의 에너지 낭비를 줄이세요.', x: 760, y: 260, xp: 20, crystals: 10, scene: 'inside:greenhouse', gameType:'insulate' },
+      { id: 'greenhouse-schedule', icon: '🗓️', title: '급수·환기 일정 조정', desc: '식물 상태와 외부 환경에 맞춰 장치 작동 순서를 정하세요.', x: 550, y: 420, xp: 20, crystals: 10, scene: 'inside:greenhouse', gameType:'schedule' }
+    ];
+
+    let state = loadState();
+    let currentPage = 'home';
+
+    function defaultState() {
+      return { xp: 0, crystals: 30, completedMissions: [], builtBuildings: ['command'], unlockedAreas: ['plain'], baseTasks: [], baseBonusClaimed: false, poweredDown: [], logs: [] };
+    }
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (!saved || typeof saved !== 'object') return defaultState();
+        const base = defaultState();
+        return {
+          ...base,
+          xp: Number.isFinite(saved.xp) && saved.xp >= 0 ? saved.xp : base.xp,
+          crystals: Number.isFinite(saved.crystals) && saved.crystals >= 0 ? saved.crystals : base.crystals,
+          completedMissions: Array.isArray(saved.completedMissions) ? saved.completedMissions.filter(id => missions.some(m => m.id === id)) : [],
+          builtBuildings: Array.isArray(saved.builtBuildings) ? [...new Set(['command', ...saved.builtBuildings.filter(id => buildings.some(b => b.id === id))])] : base.builtBuildings,
+          unlockedAreas: Array.isArray(saved.unlockedAreas) ? [...new Set(['plain', ...saved.unlockedAreas.filter(id => areas.some(a => a.id === id))])] : base.unlockedAreas,
+          baseTasks: Array.isArray(saved.baseTasks) ? [...new Set(saved.baseTasks.filter(id => baseObjectives.some(o => o.id === id)))] : base.baseTasks,
+          baseBonusClaimed: saved.baseBonusClaimed === true,
+          poweredDown: Array.isArray(saved.poweredDown) ? [...new Set(saved.poweredDown.filter(id => ['lamp-east','lamp-west'].includes(id)))] : [],
+          logs: Array.isArray(saved.logs) ? saved.logs.slice(0, 30) : []
+        };
+      } catch (error) {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (error) {
+        showToast('저장 공간에 문제가 있어 진행 상황을 저장하지 못했어요.');
+      }
+    }
+
+    function level() { return Math.floor(state.xp / 100) + 1; }
+    function xpInLevel() { return state.xp % 100; }
+    function xpRemaining() { return 100 - xpInLevel(); }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+
+    function updateHeader() {
+      document.getElementById('topEnergy').textContent = state.crystals;
+      document.getElementById('topXp').textContent = state.xp;
+      document.getElementById('topLevel').textContent = level();
+      document.getElementById('sideLevel').textContent = `LV. ${level()} · ${rankName(level())}`;
+    }
+
+    function rankName(lv) {
+      if (lv >= 10) return '행성 복구 전문가';
+      if (lv >= 5) return '선임 탐험대원';
+      if (lv >= 3) return '정식 탐험대원';
+      return '신입 탐험대원';
+    }
+
+    function setPage(page) {
+      currentPage = page;
+      document.querySelectorAll('[data-page]').forEach(button => button.classList.toggle('active', button.dataset.page === page));
+      const titles = { home: '기지 상황실', missions: '미션 관리', base: '기지 탐험', explore: '행성 탐험', lab: 'AI 에너지 연구소', records: '활동 기록' };
+      document.getElementById('pageTitle').textContent = titles[page] || '에너지 탐험대';
+      renderPage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderPage() {
+      stopBaseGame();
+      updateHeader();
+      const view = document.getElementById('view');
+      const renderers = { home: renderHome, missions: renderMissions, base: renderBase, explore: renderExplore, lab: renderLab, records: renderRecords };
+      view.innerHTML = (renderers[currentPage] || renderHome)();
+      if (currentPage === 'base') startBaseGame();
+    }
+
+    function renderHome() {
+      const completed = state.completedMissions.length;
+      const built = state.builtBuildings.length;
+      const todayMissions = missions.filter(m => !state.completedMissions.includes(m.id)).slice(0, 3);
+      return `
+        <div class="grid home-grid">
+          <div class="grid">
+            <section class="panel hero">
+              <div class="hero-copy">
+                <span class="tag">✦ OPERATION LUMINA · AREA 01</span>
+                <h2>작은 실천으로<br>행성을 다시 깨우세요.</h2>
+                <p>현실에서 에너지를 절약하고, 루미나 행성에 새로운 생명을 불어넣으세요. 탐험대의 첫 번째 작전이 시작됩니다.</p>
+                <div class="hero-actions">
+                  <button class="btn btn-primary" data-go="missions">오늘의 미션 확인</button>
+                  <button class="btn btn-secondary" data-go="base">기지 둘러보기</button>
+                </div>
+              </div>
+              <div class="planet-scene" aria-hidden="true"><div class="sun"></div><div class="hill hill-back"></div><div class="hill hill-front"></div><div class="pixel-building"></div><div class="solar"></div><div class="windmill"></div></div>
+            </section>
+            <section class="panel panel-pad">
+              <div class="panel-head"><div><div class="panel-title">탐험대 성장 현황</div><div class="panel-note">미션을 완료하고 탐험대의 레벨을 올리세요.</div></div><span class="tag">LV. ${level()}</span></div>
+              <div class="section-grid">
+                <div class="mini-stat"><div class="mini-stat-label">총 경험치</div><div class="mini-stat-value">${state.xp} <small style="font-size:11px;color:var(--muted)">XP</small></div><div class="mini-stat-foot">다음 레벨까지 ${xpRemaining()} XP</div></div>
+                <div class="mini-stat"><div class="mini-stat-label">완료한 미션</div><div class="mini-stat-value">${completed}<small style="font-size:11px;color:var(--muted)"> / ${missions.length}</small></div><div class="mini-stat-foot">탐험 기록이 쌓이고 있어요.</div></div>
+                <div class="mini-stat"><div class="mini-stat-label">건설 시설</div><div class="mini-stat-value">${built}<small style="font-size:11px;color:var(--muted)"> 개</small></div><div class="mini-stat-foot">기지를 발전시켜 보세요.</div></div>
+              </div>
+              <div class="progress-wrap"><div class="progress-label"><span>다음 레벨 진행도</span><span>${xpInLevel()} / 100 XP</span></div><div class="progress"><div class="progress-fill" style="width:${xpInLevel()}%"></div></div></div>
+            </section>
+          </div>
+          <div class="grid">
+            <section class="panel panel-pad">
+              <div class="panel-head"><div><div class="panel-title">오늘의 작전</div><div class="panel-note">실천할 수 있는 미션을 선택하세요.</div></div><button class="text-btn" data-go="missions">전체 보기 →</button></div>
+              <div class="mission-list">${todayMissions.length ? todayMissions.map(m => `<div class="mission-row"><div class="mission-symbol">${m.icon}</div><div class="mission-info"><div class="mission-name">${escapeHtml(m.title)}</div><div class="mission-desc">${escapeHtml(m.category)}</div></div><div class="reward">+${m.xp} XP</div></div>`).join('') : '<div class="empty">모든 기본 미션을 완료했어요!<br>다음 단계의 콘텐츠를 준비해 보세요.</div>'}</div>
+            </section>
+            <section class="panel panel-pad">
+              <div class="panel-head"><div><div class="panel-title">기지 복구 현황</div><div class="panel-note">행성의 시설을 하나씩 복구하세요.</div></div></div>
+              <div class="mission-list">
+                <div class="mission-row"><div class="mission-symbol">🏠</div><div class="mission-info"><div class="mission-name">탐험대 본부</div><div class="mission-desc">기본 시설 운영 중</div></div><span class="building-status">완료</span></div>
+                <div class="mission-row"><div class="mission-symbol">☀️</div><div class="mission-info"><div class="mission-name">태양광 발전소</div><div class="mission-desc">${state.builtBuildings.includes('solar') ? '시설 건설 완료' : '건설을 기다리는 중'}</div></div><span class="building-status">${state.builtBuildings.includes('solar') ? '완료' : '대기'}</span></div>
+              </div>
+              <button class="btn btn-secondary" style="width:100%;margin-top:13px" data-go="base">건설 메뉴 열기</button>
+            </section>
+          </div>
+        </div>
+        <div class="footer-note">현재 버전은 게임의 기본 진행 구조를 확인하기 위한 초기 프로토타입입니다. 미션 완료 기록은 현재 사용 중인 브라우저에 저장됩니다.</div>
+      `;
+    }
+
+    function difficultyClass(value) { return value === '일반' ? 'easy' : value === '고급' ? 'medium' : 'hard'; }
+
+    function renderMissions() {
+      return `<div class="page-intro"><h2>오늘의 에너지 작전</h2><p>현실에서 안전하게 실천할 수 있는 행동을 선택하세요. 완료한 미션은 경험치와 에너지 결정을 제공합니다.</p></div>
+        <div class="section-grid" style="margin-bottom:17px">
+          <div class="mini-stat"><div class="mini-stat-label">전체 미션</div><div class="mini-stat-value">${missions.length}</div><div class="mini-stat-foot">준비된 작전</div></div>
+          <div class="mini-stat"><div class="mini-stat-label">완료</div><div class="mini-stat-value">${state.completedMissions.length}</div><div class="mini-stat-foot">성공적으로 마친 작전</div></div>
+          <div class="mini-stat"><div class="mini-stat-label">남은 미션</div><div class="mini-stat-value">${missions.length - state.completedMissions.length}</div><div class="mini-stat-foot">새로운 실천 기회</div></div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-bottom:12px"><button class="btn btn-secondary" data-reset-progress>↻ 테스트용 진행 초기화</button></div><div class="mission-grid">${missions.map(m => {
+          const done = state.completedMissions.includes(m.id);
+          return `<article class="mission-card"><div class="card-top"><div class="card-icon">${m.icon}</div><span class="pill ${difficultyClass(m.difficulty)}">${m.difficulty}</span></div><h3>${escapeHtml(m.title)}</h3><p>${escapeHtml(m.desc)}</p><div class="card-bottom"><span class="card-reward">✦ ${m.xp} XP &nbsp; ⚡ ${m.crystals}</span><button class="btn small-btn ${done ? 'done' : 'btn-primary'}" data-complete="${m.id}" ${done ? 'disabled' : ''}>${done ? '✓ 완료' : '미션 완료'}</button></div></article>`;
+        }).join('')}</div>
+        <div class="notice" style="margin-top:17px">안전 안내: 다른 사람이 사용하는 기기나 시설을 임의로 끄지 마세요. 전기 설비를 직접 분해하거나 조작하지 말고, 본인이 안전하게 관리할 수 있는 범위에서만 미션을 수행하세요.</div>`;
+    }
+
+    function renderBase() {
+      const completed = state.baseTasks.length;
+      return `<div class="page-intro"><h2>폐허가 된 루미나 외곽</h2><p>에너지 위기로 버려진 도시를 탐험하세요. 덩굴에 뒤덮인 시설을 조사하고, 간단한 장치를 조작해 남은 전력을 관리하세요.</p></div>
+        ${pendingBuildId ? `<div class="base-build-banner"><strong>건설 모드:</strong> ${escapeHtml((buildings.find(b => b.id === pendingBuildId)||{}).name || '시설')} 맵에 표시된 전용 건설 구역으로 이동해 상호작용하세요. 건물은 해당 구역에 설치됩니다. <button class="text-btn" data-cancel-build>취소</button></div>` : ''}
+        <section class="panel panel-pad base-game-panel">
+          <div class="base-game-topline">
+            <div><div class="panel-title">폐허 도시 외곽 · 구역 01</div><div class="panel-note">사선형 2.5D 시점으로 도시를 탐험하세요. WASD 또는 방향키로 이동하고 조사 지점에서 상호작용하세요.</div></div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="btn btn-secondary" data-reset-progress style="padding:8px 10px;font-size:10px">↻ 테스트 초기화</button><span class="tag">✦ FIELD EXPLORATION</span></div>
+          </div>
+          <div class="base-game-screen">
+            <canvas id="baseGameCanvas" width="960" height="540" tabindex="0" aria-label="탐험대원을 움직여 루미나 기지를 탐험하는 게임 화면"></canvas>
+            <div class="base-map-hud">
+              <div class="base-map-chip">LUMINA RUINS <span>· AREA 01</span></div>
+              <div class="base-map-chip">복구 데이터 <strong id="baseTaskCount">${completed}/${baseObjectives.length}</strong> · 전력 차단 <strong>${state.poweredDown.length}/2</strong></div>
+            </div>
+            <div class="base-interaction-prompt" id="baseInteractionPrompt">기지 안을 탐험해 보세요.<small>주변 시설에 가까이 가면 상호작용할 수 있습니다.</small></div><div class="base-progress" id="baseProgress" hidden><div class="base-progress-title" id="baseProgressTitle">작업 중</div><div class="base-progress-track"><div class="base-progress-fill" id="baseProgressFill"></div></div></div>
+          </div>
+          <div class="base-map-legend"><span><i></i> 조사 가능 지점</span><span><i></i> 이미 조사한 지점</span><span><i></i> 탐험대원</span></div>
+          <div class="base-controls">
+            <div class="base-keyboard-help"><span class="base-key">W</span><span class="base-key">A</span><span class="base-key">S</span><span class="base-key">D</span> 또는 방향키로 이동 · <span class="base-key">E</span> / <span class="base-key">Space</span> 상호작용</div>
+            <button class="base-action-btn" data-base-action>조사 / 상호작용　E</button>
+          </div>
+          <div class="base-touch-controls">
+            <div class="base-dpad" aria-label="이동 버튼">
+              <button type="button" data-move="up" aria-label="위로 이동">▲</button>
+              <button type="button" data-move="left" aria-label="왼쪽으로 이동">◀</button>
+              <button type="button" data-move="down" aria-label="아래로 이동">▼</button>
+              <button type="button" data-move="right" aria-label="오른쪽으로 이동">▶</button>
+            </div>
+            <button class="base-action-btn" data-base-action>조사하기<br><small>E / 상호작용</small></button>
+          </div>
+        </section>
+        <div class="base-game-lower">
+          <section class="panel panel-pad">
+            <div class="panel-head"><div><div class="panel-title">기지 복구 작전</div><div class="panel-note">도시와 건물 내부를 탐험하며 복구 데이터를 모으세요.</div></div><span class="tag" id="baseQuestStatus">${completed === baseObjectives.length ? '작전 완료' : '진행 중'}</span></div>
+            <div class="progress-wrap" style="margin:0 0 13px"><div class="progress-label"><span>복구 데이터 수집</span><span id="baseTaskProgressText">${completed} / ${baseObjectives.length}</span></div><div class="progress"><div class="progress-fill" id="baseTaskProgress" style="width:${completed/baseObjectives.length*100}%"></div></div></div>
+            <div class="base-objective-list" id="baseObjectiveList">${baseObjectives.map(o => {
+              const done = state.baseTasks.includes(o.id);
+              return `<div class="base-objective-row ${done ? 'done' : ''}"><div class="base-objective-icon">${o.icon}</div><div class="base-objective-copy"><div class="base-objective-title">${escapeHtml(o.title)}</div><div class="base-objective-desc">${escapeHtml(o.desc)}${o.scene!=='outside' ? ' · 건물 내부' : ''}</div></div><span class="base-objective-state">${done ? '✓ 완료' : '미조사'}</span></div>`;
+            }).join('')}</div>
+          </section>
+          <section class="panel panel-pad">
+            <div class="panel-head"><div><div class="panel-title">탐험 안내</div><div class="panel-note">기지 안에서 할 수 있는 행동</div></div><div class="card-icon">🧑‍🚀</div></div>
+            <div class="mission-list">
+              <div class="mission-row"><div class="mission-symbol">🚶</div><div class="mission-info"><div class="mission-name">직접 이동하기</div><div class="mission-desc">PC는 WASD 또는 방향키, 모바일은 화면 이동 패드를 사용하세요.</div></div></div>
+              <div class="mission-row"><div class="mission-symbol">🔎</div><div class="mission-info"><div class="mission-name">조사 지점 찾기</div><div class="mission-desc">빛나는 표시가 있는 시설 근처로 이동하면 조사 안내가 나타납니다.</div></div></div>
+              <div class="mission-row"><div class="mission-symbol">⚡</div><div class="mission-info"><div class="mission-name">복구 보상 받기</div><div class="mission-desc">켜진 조명을 찾아 전원을 차단하고, 시설을 조사해 보상을 받으세요. 모든 작업에는 짧은 진행 시간이 있습니다.</div></div></div>
+            </div>
+            <div class="notice" style="margin-top:12px">이 화면의 조사 보상은 게임 내 탐험 보상입니다. 실제 에너지 절약 활동 보상과는 별도로 계산됩니다.</div>
+          </section>
+        </div>
+        <section class="base-buildings">
+          <div class="panel-head"><div><div class="panel-title">기지 시설 건설</div><div class="panel-note">탐험과 미션으로 모은 에너지 결정을 사용하세요.</div></div><span class="tag" id="baseBuildEnergy">⚡ ${state.crystals} 결정</span></div>
+          <div class="building-grid">${buildings.map(b => {
+            const built = state.builtBuildings.includes(b.id);
+            const canLevel = level() >= b.requiredLevel;
+            const canBuy = state.crystals >= b.cost;
+            const disabled = built || !canLevel || !canBuy;
+            let status = built ? '건설 완료' : !canLevel ? `레벨 ${b.requiredLevel} 필요` : !canBuy ? '재화 부족' : `${b.cost} 결정`;
+            return `<article class="building-card ${built ? 'built' : ''}" data-building-card="${b.id}"><div class="card-top"><div class="card-icon">${b.icon}</div><span class="pill">${built ? '운영 중' : `필요 LV.${b.requiredLevel}`}</span></div><h3>${escapeHtml(b.name)}</h3><p>${escapeHtml(b.desc)}</p><div class="card-bottom"><span class="card-reward" data-building-status="${b.id}">${status}</span><button class="btn small-btn ${built ? 'done' : 'btn-primary'}" data-build="${b.id}" ${disabled ? 'disabled' : ''}>${built ? '건설됨' : '건설하기'}</button></div></article>`;
+          }).join('')}</div>
+        </section>`;
+    }
+
+    function renderExplore() {
+      return `<div class="page-intro"><h2>미지의 행성 탐험</h2><p>기지를 발전시키고 새로운 지역을 개방하세요. 각 지역에는 앞으로 새로운 미션과 시설이 추가될 예정입니다.</p></div>
+        <div class="area-grid">${areas.map(a => {
+          const unlocked = state.unlockedAreas.includes(a.id);
+          const canOpen = level() >= a.level && state.crystals >= a.cost;
+          return `<article class="area-card ${unlocked ? '' : 'locked'}"><div class="area-art">${a.icon}</div><div class="card-top"><span class="pill ${unlocked ? 'easy' : ''}">${unlocked ? '탐험 가능' : '미개방 지역'}</span><span class="helper">AREA 0${areas.indexOf(a)+1}</span></div><h3>${escapeHtml(a.name)}</h3><p>${escapeHtml(a.desc)}</p><div class="card-bottom"><span class="card-reward">${unlocked ? '탐험 구역 개방' : `⚡ ${a.cost} · LV.${a.level}`}</span><button class="btn small-btn ${unlocked ? 'done' : 'btn-primary'}" data-area="${a.id}" ${unlocked || !canOpen ? 'disabled' : ''}>${unlocked ? '개방 완료' : '지역 개방'}</button></div></article>`;
+        }).join('')}</div>`;
+    }
+
+    function renderLab() {
+      return `<div class="page-intro"><h2>AI 에너지 연구소</h2><p>AI 분석관이 사용자의 생활 속 에너지 낭비 상황을 분석하고 맞춤형 미션을 제안하는 공간입니다.</p></div>
+        <div class="lab-layout">
+          <section class="panel panel-pad"><div class="panel-head"><div><div class="panel-title">상황 분석 의뢰</div><div class="panel-note">생활 속에서 발견한 에너지 낭비 상황을 적어보세요.</div></div><span class="tag">AI MODULE</span></div>
+            <label class="helper" for="aiInput">상황 설명</label><textarea id="aiInput" class="textarea" placeholder="예: 집에서 컴퓨터를 오래 사용하고, 사용하지 않을 때도 모니터가 켜져 있는 경우가 있어요."></textarea>
+            <div class="notice" style="margin:12px 0">AI 연결 전 단계입니다. 현재 입력창은 화면 구조 확인용이며, 실제 AI 분석이나 미션 생성은 아직 작동하지 않습니다.</div>
+            <button class="btn btn-primary" disabled style="width:100%">AI 분석 기능은 다음 개발 단계에서 연결됩니다.</button>
+          </section>
+          <section class="panel panel-pad"><div class="panel-head"><div><div class="panel-title">분석관의 역할</div><div class="panel-note">추후 구현할 AI 기능</div></div><div class="card-icon">🤖</div></div>
+            <div class="mission-list">
+              <div class="mission-row"><div class="mission-symbol">🔎</div><div class="mission-info"><div class="mission-name">상황 분류</div><div class="mission-desc">조명, 전자기기, 냉난방 등 문제 유형 분석</div></div></div>
+              <div class="mission-row"><div class="mission-symbol">🧭</div><div class="mission-info"><div class="mission-name">맞춤 미션 추천</div><div class="mission-desc">사용자가 실천할 수 있는 안전한 행동 제안</div></div></div>
+              <div class="mission-row"><div class="mission-symbol">📊</div><div class="mission-info"><div class="mission-name">활동 결과 분석</div><div class="mission-desc">미션 기록을 바탕으로 습관과 개선 방향 정리</div></div></div>
+            </div>
+          </section>
+        </div>`;
+    }
+
+    function renderRecords() {
+      return `<div class="page-intro"><h2>탐험 활동 기록</h2><p>지금까지 완료한 미션과 기지 발전 기록을 확인할 수 있습니다.</p></div>
+        <div class="section-grid" style="margin-bottom:17px">
+          <div class="mini-stat"><div class="mini-stat-label">누적 경험치</div><div class="mini-stat-value">${state.xp} XP</div><div class="mini-stat-foot">현재 레벨 ${level()}</div></div>
+          <div class="mini-stat"><div class="mini-stat-label">보유 에너지 결정</div><div class="mini-stat-value">${state.crystals}</div><div class="mini-stat-foot">기지 건설에 사용 가능</div></div>
+          <div class="mini-stat"><div class="mini-stat-label">복구한 시설</div><div class="mini-stat-value">${state.builtBuildings.length}</div><div class="mini-stat-foot">탐험대의 발전 기록</div></div>
+        </div>
+        <section class="panel panel-pad"><div class="panel-head"><div><div class="panel-title">최근 활동</div><div class="panel-note">최신 기록부터 표시됩니다.</div></div></div>
+          <div class="record-list">${state.logs.length ? state.logs.map(log => `<div class="record"><div class="record-icon">${escapeHtml(log.icon || '✦')}</div><div class="record-text">${escapeHtml(log.text)}<div class="record-time">${escapeHtml(log.time)}</div></div></div>`).join('') : '<div class="empty">아직 기록이 없습니다.<br>첫 번째 미션을 완료해 탐험 기록을 만들어 보세요.</div>'}</div>
+        </section>
+        <div class="footer-note">초기 버전의 기록은 현재 브라우저에 저장됩니다. 다른 기기나 브라우저와 자동으로 공유되지는 않습니다.</div>`;
+    }
+
+    // --- Playable base exploration ---
+    let baseGame = null;
+    let pendingBuildId = null;
+    const powerTargets = [
+      { id:'lamp-west', x:385, y:365, title:'서쪽 기지 조명', subtitle:'켜져 있는 조명 전원 끄기', xp:10, crystals:4 },
+      { id:'lamp-east', x:565, y:365, title:'동쪽 기지 조명', subtitle:'켜져 있는 조명 전원 끄기', xp:10, crystals:4 }
+    ];
+    let basePlayer = { x: 490, y: 450, direction: 'up', walkFrame: 0 };
+    const baseInput = { up: false, down: false, left: false, right: false };
+
+    function startBaseGame() {
+      const canvas = document.getElementById('baseGameCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.imageSmoothingEnabled = false;
+      baseGame = { canvas, ctx, raf: 0, lastTime: 0, keydown: null, keyup: null, pointerup: null, scene: 'outside', outsideReturn: null, currentBuildingId: null };
+      baseInput.up = baseInput.down = baseInput.left = baseInput.right = false;
+
+      baseGame.keydown = event => {
+        if (currentPage !== 'base') return;
+        const target = event.target;
+        if (target && (target.matches('input, textarea, select') || target.isContentEditable)) return;
+        const map = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
+        if (map[event.code]) {
+          event.preventDefault();
+          baseInput[map[event.code]] = true;
+        } else if ((event.code === 'KeyE' || event.code === 'Space') && !event.repeat) {
+          event.preventDefault();
+          interactBase();
+        }
+      };
+      baseGame.keyup = event => {
+        const map = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
+        if (map[event.code]) baseInput[map[event.code]] = false;
+      };
+      baseGame.pointerup = () => { baseInput.up = baseInput.down = baseInput.left = baseInput.right = false; };
+      window.addEventListener('keydown', baseGame.keydown, { passive: false });
+      window.addEventListener('keyup', baseGame.keyup);
+      window.addEventListener('blur', baseGame.pointerup);
+      document.addEventListener('pointerup', baseGame.pointerup);
+      canvas.addEventListener('pointerdown', () => canvas.focus());
+
+      document.querySelectorAll('#view [data-move]').forEach(button => {
+        const direction = button.dataset.move;
+        button.addEventListener('pointerdown', event => {
+          event.preventDefault();
+          baseInput[direction] = true;
+          if (button.setPointerCapture) button.setPointerCapture(event.pointerId);
+        });
+        button.addEventListener('pointerup', event => { event.preventDefault(); baseInput[direction] = false; });
+        button.addEventListener('pointercancel', () => { baseInput[direction] = false; });
+        button.addEventListener('lostpointercapture', () => { baseInput[direction] = false; });
+      });
+      document.querySelectorAll('#view [data-base-action]').forEach(button => button.addEventListener('click', interactBase));
+      baseGame.raf = requestAnimationFrame(baseGameLoop);
+      updateBaseHud();
+    }
+
+    function stopBaseGame() {
+      if (!baseGame) return;
+      cancelAnimationFrame(baseGame.raf);
+      window.removeEventListener('keydown', baseGame.keydown);
+      window.removeEventListener('keyup', baseGame.keyup);
+      window.removeEventListener('blur', baseGame.pointerup);
+      document.removeEventListener('pointerup', baseGame.pointerup);
+      baseInput.up = baseInput.down = baseInput.left = baseInput.right = false;
+      baseGame = null;
+    }
+
+    function baseObstacles() {
+      // Fixed ruins that are not player-built structures remain simple rectangles.
+      return [
+        { x: 672, y: 90, w: 184, h: 116 },
+        { x: 438, y: 92, w: 75, h: 72 },
+        { x: 820, y: 355, w: 92, h: 76 }
+      ];
+    }
+
+    function pointSegmentDistance(px, py, ax, ay, bx, by) {
+      const dx=bx-ax, dy=by-ay, length2=dx*dx+dy*dy;
+      const t=length2 ? Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/length2)) : 0;
+      return Math.hypot(px-(ax+t*dx),py-(ay+t*dy));
+    }
+
+    function isInsideBuildingFootprint(px,py,site,radius=12) {
+      const x=site.x, y=site.y, w=site.w, d=site.depth||28;
+      // Same four ground corners used by drawIsoPrism and drawBuildMarker.
+      const polygon=[[x,y],[x+w,y],[x+w-d,y+d],[x-d,y+d]];
+      let inside=false, minEdge=Infinity;
+      for(let i=0,j=polygon.length-1;i<polygon.length;j=i++){
+        const [xi,yi]=polygon[i], [xj,yj]=polygon[j];
+        if(((yi>py)!==(yj>py)) && px<(xj-xi)*(py-yi)/(yj-yi)+xi) inside=!inside;
+        minEdge=Math.min(minEdge,pointSegmentDistance(px,py,xi,yi,xj,yj));
+      }
+      return inside || minEdge<radius;
+    }
+
+    function baseCanStand(x, y) {
+      const radius = 12;
+      if (baseGame && baseGame.scene !== 'outside') return x > 35 && x < 925 && y > 35 && y < 505;
+      if (x < 25 + radius || x > 935 - radius || y < 25 + radius || y > 515 - radius) return false;
+      if (baseObstacles().some(r => x + radius > r.x && x - radius < r.x + r.w && y + radius > r.y && y - radius < r.y + r.h)) return false;
+      const footprints=Object.entries(buildingSites).filter(([id])=>state.builtBuildings.includes(id)).map(([,site])=>site);
+      return !footprints.some(site=>isInsideBuildingFootprint(x,y,site,radius));
+    }
+
+    function findSafeOutsideSpawn(preferred) {
+      const origin = preferred || { x:490, y:450 };
+      const candidates = [{x:origin.x,y:origin.y}];
+      // Search around the doorway first, then use known open paths as fallbacks.
+      for (const radius of [12,20,30,42,56,72,90]) {
+        for (let i=0;i<16;i++) {
+          const angle = Math.PI*2*i/16;
+          candidates.push({x:origin.x+Math.cos(angle)*radius,y:origin.y+Math.sin(angle)*radius});
+        }
+      }
+      candidates.push({x:490,y:450},{x:490,y:520},{x:490,y:270},{x:265,y:420});
+      for (const point of candidates) {
+        if (baseCanStand(point.x,point.y)) return point;
+      }
+      return {x:490,y:450};
+    }
+
+    function enterBuildingAt(target) {
+      // Remember the exact doorway used so leaving returns to that doorway,
+      // not to a universal coordinate that may overlap another building.
+      baseGame.outsideReturn = findSafeOutsideSpawn({x:target.x,y:target.y+10});
+      baseGame.currentBuildingId = target.id;
+      baseGame.scene = `inside:${target.id}`;
+      basePlayer.x = 480;
+      basePlayer.y = 420;
+      basePlayer.direction = 'up';
+      showToast(`${target.title} 내부에 진입했습니다.`);
+    }
+
+    function leaveBuilding() {
+      const preferred = baseGame.outsideReturn || {x:490,y:450};
+      baseGame.scene = 'outside';
+      const spawn = findSafeOutsideSpawn(preferred);
+      basePlayer.x = spawn.x;
+      basePlayer.y = spawn.y;
+      basePlayer.direction = 'down';
+      baseGame.currentBuildingId = null;
+      baseGame.outsideReturn = null;
+      showToast('도시 외곽으로 나왔습니다.');
+    }
+
+    function nearestBaseInteractable() {
+      const scene = baseGame?.scene || 'outside';
+      let entries = [];
+      if (scene === 'outside') {
+        entries = [
+          { id: 'briefing', type:'briefing', x: 265, y: 252, title: '작전 터미널', subtitle: '오늘의 에너지 미션 확인' },
+          ...baseObjectives.filter(o => o.scene === 'outside' && !state.baseTasks.includes(o.id)).map(o => ({ ...o, type:'data', subtitle: '복구 데이터 조사' })),
+          ...powerTargets.filter(o => !state.poweredDown.includes(o.id)).map(o => ({ ...o, type:'power' })),
+          ...Object.entries(buildingSites).map(([id,site])=>({id,x:site.doorX,y:site.doorY,title:id==='command'?'탐험대 본부':((buildings.find(b=>b.id===id)||{}).name||'시설'),subtitle:'건물 내부로 들어가기'})).filter(b => state.builtBuildings.includes(b.id)).map(b=>({...b,type:'enter'})),
+          ...(pendingBuildId && buildingSites[pendingBuildId] ? [{ id:'build-site', type:'build', x:buildingSites[pendingBuildId].doorX, y:buildingSites[pendingBuildId].doorY, title:'건설 예정지', subtitle:'표시된 구역에 선택한 건물 건설하기' }] : [])
+        ];
+      } else {
+        const buildingId = scene.split(':')[1];
+        entries = [
+          ...baseObjectives.filter(o => o.scene === scene && !state.baseTasks.includes(o.id)).map(o=>({...o,type:'indoor',subtitle:'실내 장치 미션'})),
+          { id:'exit-room', type:'exit', x:480, y:475, title:'건물 출구', subtitle:'도시 외곽으로 나가기' }
+        ];
+      }
+      let nearest = null, nearestDistance = 66;
+      entries.forEach(item => { const d=Math.hypot(basePlayer.x-item.x,basePlayer.y-item.y); if(d<nearestDistance){nearest=item;nearestDistance=d;} });
+      return nearest;
+    }
+
+    function interactBase() {
+      if (currentPage !== 'base' || !baseGame || baseGame.action || baseGame.miniGame) return;
+      const target = nearestBaseInteractable();
+      if (!target) return showToast('목표 지점 가까이 이동해 주세요.');
+      if (target.type === 'briefing') { showToast('작전 터미널을 열었습니다. 오늘의 미션을 확인하세요.'); setPage('missions'); return; }
+      if (target.type === 'enter') { enterBuildingAt(target); return; }
+      if (target.type === 'exit') { leaveBuilding(); return; }
+      if (target.type === 'build') {
+        const building = buildings.find(b => b.id === pendingBuildId);
+        if (!building) return;
+        if (state.crystals < building.cost) { pendingBuildId = null; showToast('건설 재화가 부족합니다.'); renderPage(); return; }
+        beginBaseAction(target, 3200, () => {
+          state.crystals -= building.cost;
+          state.builtBuildings.push(building.id);
+          relocatePlayerIfBlocked();
+          addLog('🏗️', `현장 건설 완료: ${building.name}`);
+          pendingBuildId = null;
+          saveState(); updateHeader(); updateBaseHud();
+          showToast(`${building.name} 건설 완료!`);
+          renderPage();
+        });
+        return;
+      }
+      if (target.type === 'power' || target.type === 'data' || target.type === 'indoor') {
+        openBaseMiniGame(target);
+        return;
+      }
+      beginBaseAction(target, 3200, () => {
+        state.crystals -= buildings.find(b => b.id === pendingBuildId)?.cost || 0;
+        state.builtBuildings.push(pendingBuildId);
+        relocatePlayerIfBlocked();
+        const building = buildings.find(b => b.id === pendingBuildId);
+        addLog('🏗️', `현장 건설 완료: ${building?.name || '시설'}`);
+        pendingBuildId = null; saveState(); updateHeader(); updateBaseHud(); showToast('건설 완료!'); renderPage();
+      });
+    }
+
+    function openBaseMiniGame(target) {
+      if (!baseGame || baseGame.miniGame) return;
+      baseInput.up = baseInput.down = baseInput.left = baseInput.right = false;
+      const isPower = target.type === 'power';
+      const gameType = isPower ? 'sequence' : (target.gameType || 'sequence');
+      const title = isPower ? '비상 전력 차단' : target.title;
+      const shuffle = items => { const a=[...items]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+      const partition = total => { const a=Array.from({length:3},()=>1); for(let i=3;i<total;i++) a[Math.floor(Math.random()*3)]++; return a; };
+      const timingTarget = 40 + Math.floor(Math.random()*26);
+      const timingStart = Math.max(8, timingTarget - 7);
+      const timingEnd = Math.min(92, timingTarget + 7);
+      const leakCorrect = Math.floor(Math.random()*3);
+      const leakValues = Array.from({length:3},(_,i)=>({standby:i===leakCorrect?Number((2.4+Math.random()*2).toFixed(1)):Number((0.2+Math.random()*.7).toFixed(1)),active:Number((1.4+Math.random()*1.2).toFixed(1))}));
+      const efficiencyValues = shuffle(Array.from({length:10},(_,i)=>7+i)).slice(0,3);
+      const efficiencyCorrect = efficiencyValues.indexOf(Math.min(...efficiencyValues));
+      const diagnoseCorrect = Math.floor(Math.random()*3);
+      const diagnoseRows = Array.from({length:3},(_,i)=>({temp:i===diagnoseCorrect?Math.floor(78+Math.random()*22):Math.floor(32+Math.random()*17), warning:i===diagnoseCorrect?'경고 점멸':'정상 표시'}));
+      const loadTarget = partition(12);
+      const renewableTarget = partition(10);
+      const switchPattern = Array.from({length:9},()=>0);
+      shuffle([0,1,2,3,4,5,6,7,8]).slice(0,5).forEach(i=>switchPattern[i]=1);
+      const classifyItems = shuffle((target.choices || ['낮은 효율 장치','고효율 장치','손상된 장치']).map((label,index)=>({label,index})));
+      const classifyCorrect = Math.max(0,classifyItems.findIndex(item=>item.index===1));
+      const configs = {
+        sequence: { instruction:'표시되는 신호를 기억한 뒤 같은 순서로 입력하세요.', kicker:'SIGNAL MEMORY', content:'<div class="mini-sequence" id="miniSequence"><span>?</span><span>?</span><span>?</span></div><div class="mini-buttons"><button type="button" data-mini="1">Ⅰ</button><button type="button" data-mini="2">Ⅱ</button><button type="button" data-mini="3">Ⅲ</button></div>' },
+        balance: { instruction:`움직이는 표시가 목표 범위(${timingStart}~${timingEnd}) 안에 들어왔을 때 정지 버튼을 누르세요. 범위는 미션마다 달라집니다.`, kicker:'PRECISION TIMING', content:`<div class="timing-meter"><div class="timing-target" style="left:${timingStart}%;width:${timingEnd-timingStart}%"></div><div class="timing-cursor" id="timingCursor"></div></div><div class="timing-scale"><span>0</span><b>목표 범위 ${timingStart}~${timingEnd}</b><span>100</span></div><button type="button" class="mini-submit" id="timingStop">타이밍 정지</button>` },
+        connect: { instruction:'회로 부품의 작동 순서를 맞춰 전력 흐름을 복구하세요.', kicker:'CIRCUIT ORDER', content:'<div class="mini-sequence"><span>발전기</span><span>변환기</span><span>저장고</span></div><div class="mini-buttons"><button type="button" data-connect="1">①</button><button type="button" data-connect="2">②</button><button type="button" data-connect="3">③</button></div>' },
+        classify: { instruction:'목표에 맞는 항목을 하나 선택하세요.', kicker:'RESOURCE ANALYSIS', content:`<div class="mini-buttons mini-choice">${classifyItems.map((item,i)=>`<button type="button" data-choice="${i}">${item.label}</button>`).join('')}</div>` },
+        wire: { instruction:'왼쪽 전선 단자를 먼저 고른 뒤, 오른쪽에서 같은 색의 연결 지점을 선택하세요. 세 쌍을 모두 연결하면 성공입니다.', kicker:'WIRE REPAIR', content:'<div class="wire-board"><div class="wire-column"><button class="wire-port" data-wire-source="red">● 빨강</button><button class="wire-port" data-wire-source="blue">● 파랑</button><button class="wire-port" data-wire-source="yellow">● 노랑</button></div><div class="wire-column"><button class="wire-port" data-wire-target="yellow">노랑 단자</button><button class="wire-port" data-wire-target="red">빨강 단자</button><button class="wire-port" data-wire-target="blue">파랑 단자</button></div></div>' },
+        route: { instruction:'각 전력 통로를 눌러 방향을 회전시키세요. 발전기에서 축전지까지 이어지는 세 구간의 방향을 맞추면 됩니다.', kicker:'POWER ROUTING', content:'<div class="mini-sequence" id="routeReadout"><span>발전기</span><span>└</span><span>┐</span><span>축전지</span></div><div class="mini-buttons"><button type="button" data-route="0">구간 1 회전</button><button type="button" data-route="1">구간 2 회전</button><button type="button" data-route="2">구간 3 회전</button></div><div class="mini-feedback">현재 방향: 0 / 0 / 0</div><button type="button" class="mini-submit" id="routeSubmit">전력 흐름 검사</button>' },
+        switchgrid: { instruction:'목표 배열에 표시된 다섯 개의 주요 분기만 켜세요. 3×3 스위치를 맞춘 뒤 검사합니다. 화면에 표시된 목표 배열과 일치시켜야 합니다.', kicker:'GRID ISOLATION', content:`<div class="mini-sequence">${switchPattern.map(v=>`<span>${v?'●':'○'}</span>`).join('')}</div><div class="mini-grid" id="switchGrid">${Array.from({length:9},(_,i)=>`<button type="button" data-switch="${i}">○</button>`).join('')}</div><button type="button" class="mini-submit" id="switchSubmit">전력망 검사</button>` },
+        diagnose: { instruction:'점검 기록을 읽고 비정상 징후가 있는 장치를 찾아 선택하세요. 정상 장치는 온도가 안정적이고 경고등이 꺼져 있습니다.', kicker:'FAULT DIAGNOSIS', content:`<div class="mini-buttons mini-choice">${diagnoseRows.map((row,i)=>`<button type="button" data-diagnose="${i}">${'ABC'[i]} · 온도 ${row.temp}℃ / ${row.warning}</button>`).join('')}</div>` },
+        load: { instruction:'총 12단위의 전력을 세 장치에 분배하세요. 통신 4, 조명 3, 저장 5 단위가 되도록 조정한 뒤 확인하세요.', kicker:'ENERGY ALLOCATION', content:`${['통신','조명','저장'].map((name,i)=>`<div class="load-row"><b>${name}</b><input type="range" min="0" max="12" value="${Math.max(0,loadTarget[i]-1)}" data-load="${i}"><span data-load-value="${i}">${Math.max(0,loadTarget[i]-1)}</span></div>`).join('')}<p>목표 분배: 통신 ${loadTarget[0]}, 조명 ${loadTarget[1]}, 저장 ${loadTarget[2]} (총 12)</p><button type="button" class="mini-submit" id="loadSubmit">분배 확인</button>` },
+        leak: { instruction:'세 장치의 사용 기록을 비교하세요. 정상적인 사용량보다 대기 상태의 소비 전력이 비정상적으로 큰 장치를 찾아 선택하세요.', kicker:'ENERGY LEAK TRACE', content:`<div class="mission-choice-list">${leakValues.map((v,i)=>`<button type="button" data-leak="${i}">${'ABC'[i]} · 대기 ${v.standby} kWh / 작동 ${v.active} kWh</button>`).join('')}</div>` },
+        efficiency: { instruction:'같은 작업을 처리하는 세 장치의 소비 전력을 비교해 가장 효율적인 장치를 고르세요.', kicker:'EFFICIENCY LAB', content:`<div class="mission-choice-list">${efficiencyValues.map((v,i)=>`<button type="button" data-efficiency="${i}">${'ABC'[i]} · 100회 작동에 ${v} kWh</button>`).join('')}</div>` },
+        priority: { instruction:'비상 전력이 부족합니다. 생존·안전·통신 유지에 꼭 필요한 세 시설을 선택한 뒤 우선순위를 확정하세요.', kicker:'EMERGENCY PRIORITY', content:'<div class="mission-choice-list"><button type="button" data-priority="comms">통신 중계기</button><button type="button" data-priority="life">생명 유지 장치</button><button type="button" data-priority="decor">장식 조명</button><button type="button" data-priority="water">정수 장치</button><button type="button" data-priority="display">대형 안내 화면</button></div><button type="button" class="mini-submit" id="prioritySubmit">우선순위 확정</button>' },
+        insulate: { instruction:'온실의 열 손실을 줄이는 데 가장 효과적인 보강 방법을 선택하세요.', kicker:'THERMAL INSULATION', content:'<div class="mission-choice-list"><button type="button" data-insulate="0">얇은 금속판을 유리 안쪽에 추가</button><button type="button" data-insulate="1">틈새를 막고 단열층이 있는 이중벽 설치</button><button type="button" data-insulate="2">환기구를 계속 열어 둠</button></div>' },
+        schedule: { instruction:'에너지 낭비를 줄이도록 작업 순서를 정하세요. 먼저 필요한 환경을 확인하고, 필요한 시간에만 장치를 가동한 뒤, 사용 후 전원을 정리합니다.', kicker:'SMART SCHEDULING', content:'<div class="mini-buttons mini-choice"><button type="button" data-schedule="1">① 환경 확인</button><button type="button" data-schedule="2">② 필요한 시간에 가동</button><button type="button" data-schedule="3">③ 사용 후 정리</button></div>' },
+        renewable: { instruction:'총 10단위의 공급을 구성하세요. 태양광 4, 풍력 3, 저장 전력 3단위가 되도록 맞추면 안정적인 공급이 가능합니다.', kicker:'RENEWABLE MIX', content:`${['태양광','풍력','저장'].map((name,i)=>`<div class="meter-row"><b>${name}</b><input type="range" min="0" max="10" value="${Math.max(0,renewableTarget[i]-1)}" data-renew="${i}"><span data-renew-value="${i}">${Math.max(0,renewableTarget[i]-1)}</span></div>`).join('')}<p>목표 공급: ${renewableTarget.join(' / ')} (총 10)</p><button type="button" class="mini-submit" id="renewSubmit">공급량 검사</button>` }
+      };
+      const config = configs[gameType] || configs.sequence;
+      const screen = document.querySelector('.base-game-screen');
+      if (!screen) return;
+      const overlay = document.createElement('div');
+      const wideTypes = ['wire','route','switchgrid','diagnose','load','priority','renewable','leak','efficiency'];
+      overlay.className = 'mini-game-overlay';
+      overlay.innerHTML = `<div class="mini-game-panel ${wideTypes.includes(gameType) ? 'wide' : ''}" role="dialog" aria-modal="true" aria-label="${escapeHtml(title)}"><div class="mini-game-kicker">FIELD TASK / ${config.kicker}</div><h3>${escapeHtml(title)}</h3><p>${config.instruction}</p>${config.content}<div class="mini-feedback" id="miniFeedback">작업을 진행하세요.</div><button class="mini-cancel" type="button" data-mini-cancel>작업 취소</button></div>`;
+      screen.appendChild(overlay);
+      baseGame.miniGame = { target, overlay, gameType, sequence: shuffle([1,2,3]), input:[], locked:gameType==='sequence', wireSelection:null, wireDone:[], rotations:[0,0,0], timingTarget, leakCorrect, efficiencyCorrect, diagnoseCorrect, loadTarget, renewableTarget, switchPattern, classifyCorrect };
+      const feedback = overlay.querySelector('#miniFeedback');
+      const succeed = () => { const game=baseGame?.miniGame; if(!game)return; game.locked=true; feedback.textContent='성공! 실제 작업을 진행합니다.'; window.setTimeout(()=>finishBaseMiniGame(),450); };
+      if (gameType === 'sequence') {
+        const sequenceNode=overlay.querySelector('#miniSequence');
+        sequenceNode.innerHTML=baseGame.miniGame.sequence.map(n=>`<span>${n}</span>`).join('');
+        window.setTimeout(()=>{if(!baseGame?.miniGame||baseGame.miniGame.overlay!==overlay)return;sequenceNode.innerHTML='<span>?</span><span>?</span><span>?</span>';feedback.textContent='이제 순서를 입력하세요.';baseGame.miniGame.locked=false;},1250);
+        overlay.querySelectorAll('[data-mini]').forEach(button=>button.addEventListener('click',()=>{
+          const game=baseGame?.miniGame;if(!game||game.locked)return;
+          const value=Number(button.dataset.mini);game.input.push(value);const index=game.input.length-1;
+          if(game.sequence[index]!==value){game.input=[];feedback.textContent='순서가 맞지 않습니다. 다시 시도하세요.';sequenceNode.innerHTML='<span>?</span><span>?</span><span>?</span>';return;}
+          sequenceNode.children[index].textContent='✓';if(game.input.length===game.sequence.length)succeed();
+        }));
+      } else if (gameType === 'balance') {
+        const meter=overlay.querySelector('.timing-meter'), cursor=overlay.querySelector('#timingCursor');
+        overlay.querySelector('#timingStop').addEventListener('click',()=>{
+          const mr=meter.getBoundingClientRect(), cr=cursor.getBoundingClientRect();
+          const value=((cr.left+cr.width/2-mr.left)/mr.width)*100;
+          cursor.style.animation='none';
+          if(value>=timingStart && value<=timingEnd) succeed();
+          else { feedback.textContent=`정지 위치 ${Math.round(value)} · 목표 범위 ${timingStart}~${timingEnd}. 다시 시도하세요.`; cursor.style.animation=''; }
+        });
+      } else if (gameType === 'connect') {
+        const expected=[1,2,3];
+        overlay.querySelectorAll('[data-connect]').forEach(button=>button.addEventListener('click',()=>{const game=baseGame?.miniGame;if(!game||game.locked)return;const value=Number(button.dataset.connect);game.input.push(value);button.disabled=true;button.textContent='✓';if(value!==expected[game.input.length-1]){feedback.textContent='연결 순서가 맞지 않습니다. 다시 시도하세요.';window.setTimeout(()=>{game.input=[];overlay.querySelectorAll('[data-connect]').forEach(b=>{b.disabled=false;b.textContent=['①','②','③'][Number(b.dataset.connect)-1];});},650);return;}if(game.input.length===3)succeed();else feedback.textContent='연결 성공. 다음 단자를 선택하세요.';}));
+      } else if (gameType === 'classify') {
+        overlay.querySelectorAll('[data-choice]').forEach(button=>button.addEventListener('click',()=>{if(Number(button.dataset.choice)===baseGame.miniGame.classifyCorrect)succeed();else feedback.textContent='이 항목은 이번 복구 목표에 적합하지 않습니다. 다시 선택하세요.';}));
+      } else if (gameType === 'wire') {
+        overlay.querySelectorAll('[data-wire-source]').forEach(button=>button.addEventListener('click',()=>{const game=baseGame?.miniGame;if(!game||game.locked)return;game.wireSelection=button.dataset.wireSource;overlay.querySelectorAll('[data-wire-source]').forEach(b=>b.classList.toggle('selected',b===button));feedback.textContent=`${game.wireSelection} 전선을 선택했습니다. 오른쪽의 같은 색 단자를 고르세요.`;}));
+        overlay.querySelectorAll('[data-wire-target]').forEach(button=>button.addEventListener('click',()=>{const game=baseGame?.miniGame;if(!game||game.locked)return;if(!game.wireSelection){feedback.textContent='먼저 왼쪽에서 연결할 전선을 선택하세요.';return;}const targetColor=button.dataset.wireTarget;if(targetColor!==game.wireSelection){feedback.textContent='연결이 맞지 않습니다. 전선 색과 단자 색을 다시 확인하세요.';game.wireSelection=null;overlay.querySelectorAll('.wire-port').forEach(b=>b.classList.remove('selected'));return;}if(!game.wireDone.includes(targetColor)){game.wireDone.push(targetColor);button.classList.add('done');button.textContent='✓ 연결됨';const source=overlay.querySelector(`[data-wire-source="${targetColor}"]`);source.classList.add('done');source.classList.remove('selected');source.disabled=true;feedback.textContent=`${game.wireDone.length}/3개 연결 완료`;}game.wireSelection=null;overlay.querySelectorAll('[data-wire-source]').forEach(b=>b.classList.remove('selected'));if(game.wireDone.length===3)succeed();}));
+      } else if (gameType === 'route') {
+        overlay.querySelectorAll('[data-route]').forEach(button=>button.addEventListener('click',()=>{const game=baseGame?.miniGame;if(!game||game.locked)return;const i=Number(button.dataset.route);game.rotations[i]=(game.rotations[i]+1)%4;button.textContent=`구간 ${i+1} 회전 · ${game.rotations[i]}`;feedback.textContent=`현재 회전: ${game.rotations.join(' / ')}`;}));
+        overlay.querySelector('#routeSubmit').addEventListener('click',()=>{if(baseGame?.miniGame?.rotations.join(',')==='1,2,0')succeed();else feedback.textContent='전력 경로가 끊겨 있습니다. 구간의 방향을 다시 조정하세요.';});
+      } else if (gameType === 'switchgrid') {
+        const pattern=[1,0,1,0,1,0,1,0,1];
+        overlay.querySelectorAll('[data-switch]').forEach(button=>button.addEventListener('click',()=>{button.classList.toggle('active');button.textContent=button.classList.contains('active')?'●':'○';}));
+        overlay.querySelector('#switchSubmit').addEventListener('click',()=>{const values=[...overlay.querySelectorAll('[data-switch]')].map(b=>b.classList.contains('active')?1:0);if(values.every((v,i)=>v===baseGame.miniGame.switchPattern[i]))succeed();else feedback.textContent='분기 상태가 목표 패턴과 다릅니다. 표시를 다시 확인하세요.';});
+      } else if (gameType === 'diagnose') {
+        overlay.querySelectorAll('[data-diagnose]').forEach(button=>button.addEventListener('click',()=>{if(Number(button.dataset.diagnose)===baseGame.miniGame.diagnoseCorrect)succeed();else feedback.textContent='이 장치는 정상 범위입니다. 온도와 경고 표시를 함께 확인하세요.';}));
+      } else if (gameType === 'load') {
+        overlay.querySelectorAll('[data-load]').forEach(input=>input.addEventListener('input',()=>{overlay.querySelector(`[data-load-value="${input.dataset.load}"]`).textContent=input.value;}));
+        overlay.querySelector('#loadSubmit').addEventListener('click',()=>{const values=[...overlay.querySelectorAll('[data-load]')].map(input=>Number(input.value));if(values.join(',')===baseGame.miniGame.loadTarget.join(','))succeed();else feedback.textContent=`분배 합계 ${values.reduce((a,b)=>a+b,0)}/12. 목표 분배를 확인해 다시 조정하세요.`;});
+      } else if (gameType === 'leak' || gameType === 'efficiency' || gameType === 'insulate') {
+        const attr = gameType==='leak'?'data-leak':gameType==='efficiency'?'data-efficiency':'data-insulate';
+        const correct = gameType==='leak'?String(leakCorrect):gameType==='efficiency'?String(efficiencyCorrect):'1';
+        overlay.querySelectorAll(`[${attr}]`).forEach(button=>button.addEventListener('click',()=>{if(button.getAttribute(attr)===correct){button.classList.add('correct');succeed();}else feedback.textContent='아직 정답이 아닙니다. 제시된 수치와 조건을 다시 비교하세요.';}));
+      } else if (gameType === 'priority') {
+        const selected=new Set();
+        overlay.querySelectorAll('[data-priority]').forEach(button=>button.addEventListener('click',()=>{const key=button.dataset.priority;if(selected.has(key)){selected.delete(key);button.classList.remove('selected');}else if(selected.size<3){selected.add(key);button.classList.add('selected');}feedback.textContent=`필수 시설 선택 ${selected.size}/3`; }));
+        overlay.querySelector('#prioritySubmit').addEventListener('click',()=>{const expected=['comms','life','water'];if(expected.every(v=>selected.has(v))&&selected.size===3)succeed();else feedback.textContent='통신·생명 유지·정수 시설을 선택해야 합니다. 장식 및 안내 시설은 제외하세요.';});
+      } else if (gameType === 'schedule') {
+        const expected=['1','2','3'];
+        overlay.querySelectorAll('[data-schedule]').forEach(button=>button.addEventListener('click',()=>{const game=baseGame?.miniGame;if(!game||game.locked||button.disabled)return;const value=button.dataset.schedule;game.input.push(value);if(value!==expected[game.input.length-1]){game.input=[];overlay.querySelectorAll('[data-schedule]').forEach(b=>{b.disabled=false;b.textContent=['① 환경 확인','② 필요한 시간에 가동','③ 사용 후 정리'][Number(b.dataset.schedule)-1];});feedback.textContent='순서가 올바르지 않습니다. 다시 정렬하세요.';return;}button.disabled=true;button.textContent='✓ 완료';if(game.input.length===3)succeed();else feedback.textContent=`올바른 순서 ${game.input.length}/3`; }));
+      } else if (gameType === 'renewable') {
+        overlay.querySelectorAll('[data-renew]').forEach(input=>input.addEventListener('input',()=>{overlay.querySelector(`[data-renew-value="${input.dataset.renew}"]`).textContent=input.value;}));
+        overlay.querySelector('#renewSubmit').addEventListener('click',()=>{const values=[...overlay.querySelectorAll('[data-renew]')].map(input=>Number(input.value));if(values.join(',')===baseGame.miniGame.renewableTarget.join(','))succeed();else feedback.textContent=`현재 합계 ${values.reduce((a,b)=>a+b,0)}/10. 화면의 목표 공급량에 맞춰 조정하세요.`;});
+      }
+      overlay.querySelector('[data-mini-cancel]').addEventListener('click',closeBaseMiniGame);
+    }
+
+    function closeBaseMiniGame() {
+      if (!baseGame?.miniGame) return;
+      baseGame.miniGame.overlay.remove();
+      baseGame.miniGame = null;
+    }
+
+    function finishBaseMiniGame() {
+      const game = baseGame?.miniGame;
+      if (!game) return;
+      const target = game.target;
+      closeBaseMiniGame();
+      if (target.type === 'power') {
+        beginBaseAction(target, 1200, () => {
+          state.poweredDown.push(target.id);
+          state.xp += target.xp; state.crystals += target.crystals;
+          addLog('💡', `${target.title} 전원 차단 (+${target.xp} XP, +${target.crystals} 결정)`);
+          saveState(); updateHeader(); updateBaseHud(); showToast(`${target.title} 전원 차단 성공! +${target.xp} XP`);
+        });
+      } else {
+        beginBaseAction(target, 1100, () => completeBaseTask(target.id));
+      }
+    }
+
+    function beginBaseAction(target, duration, onComplete) {
+      if (!baseGame || baseGame.action) return;
+      baseInput.up = baseInput.down = baseInput.left = baseInput.right = false;
+      baseGame.action = { target, duration, elapsed:0, onComplete };
+      const box = document.getElementById('baseProgress');
+      const title = document.getElementById('baseProgressTitle');
+      const fill = document.getElementById('baseProgressFill');
+      if (box) box.hidden = false;
+      if (title) title.textContent = target.type === 'build' ? '건물을 건설하고 있습니다' : target.type === 'power' ? '전원을 차단하고 있습니다' : '시설을 조사하고 있습니다';
+      if (fill) fill.style.width = '0%';
+    }
+
+    function updateBaseAction(dt) {
+      if (!baseGame || !baseGame.action) return;
+      const action = baseGame.action;
+      action.elapsed += dt * 1000;
+      const progress = Math.min(100, action.elapsed / action.duration * 100);
+      const fill = document.getElementById('baseProgressFill');
+      if (fill) fill.style.width = `${progress}%`;
+      const canvasRect = baseGame.canvas.getBoundingClientRect();
+      const progressBox = document.getElementById('baseProgress');
+      if (progressBox && canvasRect.width) { const px=145+0.78*basePlayer.x-0.23*basePlayer.y; const py=16+0.14*basePlayer.x+0.70*basePlayer.y; progressBox.style.left = `${px / 960 * 100}%`; progressBox.style.top = `${py / 540 * 100 - 3}%`; }
+      if (progress >= 100) {
+        baseGame.action = null;
+        const box = document.getElementById('baseProgress');
+        if (box) box.hidden = true;
+        action.onComplete();
+      }
+    }
+
+    function completeBaseTask(id) {
+      const objective = baseObjectives.find(o => o.id === id);
+      if (!objective || state.baseTasks.includes(id)) return;
+      state.baseTasks.push(id);
+      state.xp += objective.xp;
+      state.crystals += objective.crystals;
+      addLog(objective.icon, `기지 조사 완료: ${objective.title} (+${objective.xp} XP, +${objective.crystals} 결정)`);
+      let bonusMessage = '';
+      if (baseObjectives.every(o => state.baseTasks.includes(o.id)) && !state.baseBonusClaimed) {
+        state.baseBonusClaimed = true;
+        state.xp += 25;
+        state.crystals += 15;
+        addLog('🏆', '기지의 모든 복구 데이터 확보: 작전 보상 +25 XP, +15 결정');
+        bonusMessage = ' · 작전 완료 보너스 +15 결정';
+      }
+      saveState();
+      updateHeader();
+      updateBaseHud();
+      showToast(`${objective.title} 완료! +${objective.xp} XP · +${objective.crystals} 결정${bonusMessage}`);
+    }
+
+    function updateBaseHud() {
+      const count = state.baseTasks.length;
+      const countNode = document.getElementById('baseTaskCount');
+      const textNode = document.getElementById('baseTaskProgressText');
+      const barNode = document.getElementById('baseTaskProgress');
+      const statusNode = document.getElementById('baseQuestStatus');
+      const listNode = document.getElementById('baseObjectiveList');
+      if (countNode) countNode.textContent = `${count}/${baseObjectives.length}`;
+      if (textNode) textNode.textContent = `${count} / ${baseObjectives.length}`;
+      if (barNode) barNode.style.width = `${count / baseObjectives.length * 100}%`;
+      if (statusNode) statusNode.textContent = count === baseObjectives.length ? '작전 완료' : '진행 중';
+      if (listNode) listNode.innerHTML = baseObjectives.map(o => {
+        const done = state.baseTasks.includes(o.id);
+        return `<div class="base-objective-row ${done ? 'done' : ''}"><div class="base-objective-icon">${o.icon}</div><div class="base-objective-copy"><div class="base-objective-title">${escapeHtml(o.title)}</div><div class="base-objective-desc">${escapeHtml(o.desc)}${o.scene!=='outside' ? ' · 건물 내부' : ''}</div></div><span class="base-objective-state">${done ? '✓ 완료' : '미조사'}</span></div>`;
+      }).join('');
+      const buildEnergy = document.getElementById('baseBuildEnergy');
+      if (buildEnergy) buildEnergy.textContent = `⚡ ${state.crystals} 결정`;
+      buildings.forEach(building => {
+        const button = document.querySelector(`[data-build="${building.id}"]`);
+        const status = document.querySelector(`[data-building-status="${building.id}"]`);
+        const card = document.querySelector(`[data-building-card="${building.id}"]`);
+        if (!button || !status || !card) return;
+        const built = state.builtBuildings.includes(building.id);
+        const enoughLevel = level() >= building.requiredLevel;
+        const enoughCrystals = state.crystals >= building.cost;
+        button.disabled = built || !enoughLevel || !enoughCrystals;
+        button.textContent = built ? '건설됨' : '건설하기';
+        button.className = `btn small-btn ${built ? 'done' : 'btn-primary'}`;
+        status.textContent = built ? '건설 완료' : !enoughLevel ? `레벨 ${building.requiredLevel} 필요` : !enoughCrystals ? '재화 부족' : `${building.cost} 결정`;
+        card.classList.toggle('built', built);
+      });
+    }
+
+    function baseGameLoop(timestamp) {
+      if (!baseGame || currentPage !== 'base') return;
+      const dt = Math.min((timestamp - (baseGame.lastTime || timestamp)) / 1000, 0.04);
+      baseGame.lastTime = timestamp;
+      updateBaseAction(dt);
+      if (!baseGame) return;
+      updateBasePlayer(dt);
+      if (baseGame.scene === 'outside') drawBaseWorld(baseGame.ctx, timestamp); else drawInteriorWorld(baseGame.ctx, timestamp);
+      updateBasePrompt();
+      baseGame.raf = requestAnimationFrame(baseGameLoop);
+    }
+
+    function updateBasePlayer(dt) {
+      if (baseGame && (baseGame.action || baseGame.miniGame)) return;
+      let dx = (baseInput.right ? 1 : 0) - (baseInput.left ? 1 : 0);
+      let dy = (baseInput.down ? 1 : 0) - (baseInput.up ? 1 : 0);
+      const moving = dx !== 0 || dy !== 0;
+      if (!moving) return;
+      const magnitude = Math.hypot(dx, dy) || 1;
+      dx = dx / magnitude * 178 * dt;
+      dy = dy / magnitude * 178 * dt;
+      if (Math.abs(dx) > Math.abs(dy)) basePlayer.direction = dx > 0 ? 'right' : 'left';
+      else basePlayer.direction = dy > 0 ? 'down' : 'up';
+      const nextX = basePlayer.x + dx;
+      const nextY = basePlayer.y + dy;
+      if (baseCanStand(nextX, basePlayer.y)) basePlayer.x = nextX;
+      if (baseCanStand(basePlayer.x, nextY)) basePlayer.y = nextY;
+      basePlayer.walkFrame += dt * 10;
+    }
+
+    function drawBaseWorld(ctx, timestamp) {
+      const w = 960, h = 540;
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#172322'; ctx.fillRect(0, 0, w, h);
+      ctx.save();
+      // A calmer oblique camera: near-horizontal X axis and a clear diagonal ground-depth axis.
+      ctx.transform(0.78, 0.14, -0.23, 0.70, 145, 16);
+      ctx.fillStyle = '#303a38'; ctx.fillRect(-150, -80, 1250, 720);
+      const skyFade = ctx.createLinearGradient(0, 0, 0, h); skyFade.addColorStop(0, '#3c5148'); skyFade.addColorStop(.48, '#303e38'); skyFade.addColorStop(1, '#202d2b'); ctx.fillStyle = skyFade; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(173,190,145,.045)'; ctx.fillRect(0, 190, w, 52); ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(0, 430, w, 110);
+      for (let y = 0; y < h; y += 32) for (let x = 0; x < w; x += 32) {
+        const n = ((x * 13 + y * 7) % 11);
+        ctx.fillStyle = n < 3 ? 'rgba(5,13,13,.30)' : n < 6 ? 'rgba(123,139,119,.09)' : 'rgba(170,169,142,.035)';
+        ctx.fillRect(x + (n % 4) * 3, y + (n % 3) * 4, 16 + (n % 3) * 4, 7 + (n % 2) * 4);
+      }
+      // Low raised terrain shelves.
+      ctx.fillStyle='rgba(10,18,16,.30)'; ctx.beginPath(); ctx.moveTo(105,115); ctx.lineTo(360,70); ctx.lineTo(470,135); ctx.lineTo(210,190); ctx.closePath(); ctx.fill();
+      ctx.fillStyle='rgba(132,151,112,.12)'; ctx.beginPath(); ctx.moveTo(105,108); ctx.lineTo(360,63); ctx.lineTo(470,128); ctx.lineTo(210,183); ctx.closePath(); ctx.fill();
+      ctx.fillStyle='rgba(9,17,15,.24)'; ctx.beginPath(); ctx.moveTo(600,330); ctx.lineTo(865,300); ctx.lineTo(930,370); ctx.lineTo(660,410); ctx.closePath(); ctx.fill();
+      ctx.fillStyle='rgba(157,171,130,.10)'; ctx.beginPath(); ctx.moveTo(600,322); ctx.lineTo(865,292); ctx.lineTo(930,362); ctx.lineTo(660,402); ctx.closePath(); ctx.fill();
+      // Paths and environmental details remain on the ground layer.
+      ctx.lineCap = 'square'; ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#222a29'; ctx.lineWidth = 66;
+      ctx.beginPath(); ctx.moveTo(490,540); ctx.lineTo(490,270); ctx.lineTo(265,270); ctx.moveTo(490,270); ctx.lineTo(770,270); ctx.moveTo(265,270); ctx.lineTo(265,420); ctx.stroke();
+      ctx.strokeStyle = '#4b5350'; ctx.lineWidth = 51;
+      ctx.beginPath(); ctx.moveTo(490,540); ctx.lineTo(490,270); ctx.lineTo(265,270); ctx.moveTo(490,270); ctx.lineTo(770,270); ctx.moveTo(265,270); ctx.lineTo(265,420); ctx.stroke();
+      for (let i = 0; i < 13; i++) { const x=450+i*7,y=300+(i%3)*16;ctx.fillStyle='rgba(111,91,64,.20)';ctx.fillRect(x,y,5,4); }
+      ctx.fillStyle='#202e30';ctx.fillRect(820,355,92,76);ctx.fillStyle='#394e4a';ctx.fillRect(829,363,74,58);ctx.fillStyle='rgba(216,239,199,.55)';ctx.fillRect(842,375,23,4);ctx.fillRect(875,397,17,3);
+      drawRuinVines(ctx,timestamp);
+      drawRuinGroundDetails(ctx, timestamp);
+      drawDeepAbandonment(ctx, timestamp);
+
+      // Painter's algorithm: every tall object is sorted by its ground contact point.
+      // The same depth key is used for buildings, trees, machinery, markers and the player.
+      // Fence and sign sit in the far background and do not participate in actor occlusion.
+      ctx.fillStyle='#d6d3a7';
+      for(let x=115;x<=835;x+=40){ctx.fillRect(x,28,5,15);ctx.fillRect(x,497,5,15);}
+      ctx.fillRect(108,28,742,4);ctx.fillRect(108,508,742,4);
+      ctx.fillStyle='#23392c';ctx.fillRect(395,32,190,27);ctx.fillStyle='#e5efcd';ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.fillText('LUMINA  RUINS',490,50);
+      const renderQueue=[];
+      const add=(x,y,draw)=>renderQueue.push({depth:x*0.14+y*0.70,draw});
+      const treePositions=[[65,95],[72,235],[75,470],[890,85],[900,300],[890,470],[570,420],[610,465],[370,455]];
+      treePositions.forEach(([tx,ty])=>add(tx,ty+27,()=>drawBaseTree(ctx,tx,ty)));
+      [[185,300],[760,185],[805,455],[330,485],[535,215]].forEach(([lx,ly],i)=>add(lx,ly+16,()=>drawAbandonedLamp(ctx,lx,ly,timestamp,i)));
+      add(215.5,124,()=>drawBaseBuilding(ctx,125,90,215,118,'#567c68','#b6cf91','COMMAND'));
+      add(680+73,102+108,()=>drawSolarArray(ctx,680,102));
+      add(445,160,()=>drawRelay(ctx,445,100));
+      add(110+65-12,340+38,()=>drawBioPlot(ctx,110,340));
+      if(state.builtBuildings.includes('solar')) add(520+125/2-14,90+28,()=>drawBaseBuilding(ctx,520,90,125,80,'#6b8b9a','#c5d9b8','SOLAR'));
+      if(state.builtBuildings.includes('research')) add(650+145/2-15,345+30,()=>drawBaseBuilding(ctx,650,345,145,82,'#527e83','#a6d0c5','LAB'));
+      if(state.builtBuildings.includes('greenhouse')) add(397.5,470,()=>drawGreenhouse(ctx,340,365));
+      if(state.builtBuildings.includes('archive')) add(365+105/2-13,90+26,()=>drawBaseBuilding(ctx,365,90,105,65,'#766b91','#c9b9e0','ARCHIVE'));
+      if(state.builtBuildings.includes('wind')) add(865,335,()=>drawWindTurbine(ctx,875,260));
+      baseObjectives.filter(o=>o.scene==='outside'&&!state.baseTasks.includes(o.id)).forEach(o=>add(o.x,o.y+41,()=>drawBaseObjective(ctx,o.x,o.y,o.id,o.title,timestamp)));
+      add(265,292,()=>drawBriefingConsole(ctx,265,252,timestamp));
+      powerTargets.forEach(target=>add(target.x,target.y+38,()=>drawPowerLamp(ctx,target,timestamp)));
+      Object.entries(buildingSites).forEach(([id,site])=>{
+        if(state.builtBuildings.includes(id)) add(site.doorX,site.doorY,()=>drawDoorMarker(ctx,site.doorX,site.doorY,'ENTER',timestamp));
+      });
+      if(pendingBuildId&&!state.builtBuildings.includes(pendingBuildId)&&buildingSites[pendingBuildId]){const site=buildingSites[pendingBuildId];add(site.x+site.w/2-site.depth/2,site.y+site.depth,()=>drawBuildMarker(ctx,site,timestamp));}
+      add(basePlayer.x,basePlayer.y+20,()=>drawExplorer(ctx,basePlayer.x,basePlayer.y,basePlayer.direction,basePlayer.walkFrame));
+      renderQueue.sort((a,b)=>a.depth-b.depth).forEach(item=>item.draw());
+      // Keep active mission labels readable even when the terminal itself is behind a tree.
+      baseObjectives.filter(o=>o.scene==='outside'&&!state.baseTasks.includes(o.id)).forEach(o=>drawObjectiveOverlayLabel(ctx,o));
+
+      ctx.fillStyle='rgba(5,10,13,.13)';ctx.fillRect(0,0,w,h);
+      const vignette=ctx.createRadialGradient(w/2,h/2,120,w/2,h/2,590);vignette.addColorStop(0,'rgba(0,0,0,0)');vignette.addColorStop(1,'rgba(0,0,0,.34)');ctx.fillStyle=vignette;ctx.fillRect(0,0,w,h);
+      ctx.restore();
+    }
+
+    function drawInteriorDecay(ctx, timestamp, roomId) {
+      // Cracked flooring, water damage, hanging cables and weak emergency lights.
+      ctx.save();
+      ctx.lineCap='round';
+      ctx.strokeStyle='rgba(8,14,13,.78)';ctx.lineWidth=3;
+      [[115,120,148,145,132,166],[350,270,374,292,360,318],[560,115,540,140,552,163],[790,330,770,352,786,376],[260,420,282,398,300,410]].forEach(a=>{
+        ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(a[2],a[3]);ctx.lineTo(a[4],a[5]);ctx.stroke();
+      });
+      // Damp patches and moss at wall/floor joints.
+      [[130,390,44,13],[760,420,58,15],[300,105,38,10],[600,465,52,12]].forEach(([x,y,rx,ry],i)=>{
+        ctx.fillStyle='rgba(35,75,53,.25)';ctx.beginPath();ctx.ellipse(x,y,rx,ry,-.08,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='rgba(100,126,70,.24)';ctx.fillRect(x-rx*.55,y-3,rx*.42,4);
+      });
+      // Ceiling pipes with broken sections and dangling wires.
+      ctx.strokeStyle='#394640';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(90,115);ctx.lineTo(360,115);ctx.lineTo(390,132);ctx.lineTo(570,132);ctx.stroke();
+      ctx.strokeStyle='rgba(151,157,125,.42)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(92,111);ctx.lineTo(355,111);ctx.stroke();
+      [[220,115,248,175],[515,132,493,205],[820,115,842,185]].forEach(([x1,y1,x2,y2],i)=>{
+        ctx.strokeStyle='#263a34';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+        ctx.strokeStyle='rgba(157,133,91,.45)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x1+2,y1);ctx.lineTo(x2+2,y2);ctx.stroke();
+      });
+      // Flickering emergency lamps cast weak pools of light.
+      [175,480,785].forEach((x,i)=>{
+        const flicker=((Math.floor(timestamp/(210+i*53)+i*4)%11)===0)?0.08:(.22+.18*(Math.sin(timestamp/(390+i*70)+i)+1)*.5);
+        ctx.save();ctx.globalAlpha=flicker;
+        const glow=ctx.createRadialGradient(x,145,3,x,145,105);
+        glow.addColorStop(0,'rgba(220,205,130,.32)');glow.addColorStop(1,'rgba(220,205,130,0)');
+        ctx.fillStyle=glow;ctx.fillRect(x-110,40,220,210);
+        ctx.restore();
+        ctx.fillStyle='#263630';ctx.fillRect(x-12,103,24,10);
+        ctx.fillStyle=`rgba(228,215,153,${flicker*2})`;ctx.fillRect(x-6,106,12,4);
+      });
+      // Room-specific decay.
+      if(roomId==='greenhouse'){
+        for(let i=0;i<8;i++){const x=115+i*95;ctx.strokeStyle='rgba(65,105,57,.62)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,465);ctx.quadraticCurveTo(x-14,410,x+12,365);ctx.stroke();ctx.fillStyle='rgba(89,125,66,.55)';ctx.fillRect(x-3,395,12,5);}
+      }
+      if(roomId==='solar'){
+        ctx.fillStyle='rgba(126,137,114,.18)';ctx.fillRect(650,265,180,8);
+        ctx.strokeStyle='rgba(130,143,124,.42)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(650,265);ctx.lineTo(830,265);ctx.lineTo(846,282);ctx.stroke();
+      }
+      if(roomId==='research'){
+        ctx.fillStyle='rgba(112,137,120,.15)';ctx.fillRect(650,250,150,22);
+        ctx.strokeStyle='rgba(159,171,139,.4)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(675,250);ctx.lineTo(700,270);ctx.lineTo(735,250);ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawInteriorWorld(ctx, timestamp) {
+      const roomId = baseGame.scene.split(':')[1];
+      const roomNames = { command:'탐험대 본부', solar:'태양광 발전소', research:'에너지 연구소', greenhouse:'생태 온실' };
+      ctx.clearRect(0,0,960,540);
+      ctx.fillStyle = '#101819'; ctx.fillRect(0,0,960,540);
+      ctx.save();
+      // Use the same low-rotation projection indoors so both spaces share one camera angle.
+      ctx.transform(0.78, 0.14, -0.23, 0.70, 145, 16);
+      ctx.fillStyle='#171f20'; ctx.fillRect(-150,-80,1250,720);
+      ctx.fillStyle='#303b38'; ctx.fillRect(38,38,884,464);
+      ctx.fillStyle='#46504a'; ctx.fillRect(52,52,856,436);
+      ctx.fillStyle='#242e2c'; ctx.fillRect(72,72,816,396);
+      // floor tiles
+      for(let y=80;y<465;y+=48) for(let x=80;x<885;x+=48){ctx.strokeStyle='rgba(190,200,175,.08)';ctx.strokeRect(x,y,48,48);}
+      ctx.fillStyle='#111b1b';ctx.fillRect(360,52,240,42);
+      ctx.fillStyle='#e4e8d4';ctx.font='bold 18px sans-serif';ctx.textAlign='center';ctx.fillText(roomNames[roomId]||'시설 내부',480,79);
+      // Furniture and machinery are raised prisms rather than flat rectangles.
+      drawIsoPrism(ctx,145,235,180,34,48,'#65796a','#465b50','#2d4038','#a5b89a');
+      drawIsoPrism(ctx,640,245,170,32,58,'#536f69','#3b554f','#293f3b','#9bb8a5');
+      drawIsoPrism(ctx,430,394,100,25,38,'#526e59','#3b5142','#293d33','#9bb78a');
+      ctx.fillStyle='#879b7c';ctx.fillRect(158,168,154,8);ctx.fillStyle='#789c8b';ctx.fillRect(654,169,142,8);ctx.fillStyle='#b9d8c3';ctx.fillRect(455,342,50,8);
+      if(roomId==='solar'){ctx.fillStyle='#d5c57d';ctx.fillRect(665,170,115,55);ctx.fillStyle='#394f58';ctx.fillRect(675,180,95,35);}
+      if(roomId==='research'){ctx.fillStyle='#6a8b83';ctx.fillRect(665,165,110,65);ctx.fillStyle='#b9d8c3';ctx.fillRect(700,180,40,35);}
+      if(roomId==='greenhouse'){for(let i=0;i<5;i++){ctx.fillStyle='#365f43';ctx.fillRect(650+i*28,170,16,52);ctx.fillStyle='#7ba66a';ctx.fillRect(654+i*28,160,8,18);}}
+      // objective terminals
+      baseObjectives.filter(o=>o.scene===`inside:${roomId}`&&!state.baseTasks.includes(o.id)).forEach(o=>drawBaseObjective(ctx,o.x,o.y,o.id,o.title,timestamp));
+      // exit marker
+      const pulse=(Math.sin(timestamp/220)+1)*.5;ctx.fillStyle=`rgba(218,198,123,${.25+pulse*.22})`;ctx.fillRect(430,455,100,28);ctx.fillStyle='#f0df9d';ctx.font='bold 12px sans-serif';ctx.fillText('EXIT · E',480,474);
+      drawExplorer(ctx,basePlayer.x,basePlayer.y,basePlayer.direction,basePlayer.walkFrame);
+      const shade=ctx.createRadialGradient(480,260,100,480,260,570);shade.addColorStop(0,'rgba(0,0,0,0)');shade.addColorStop(1,'rgba(0,0,0,.45)');ctx.fillStyle=shade;ctx.fillRect(0,0,960,540);
+      ctx.restore();
+    }
+
+    function drawPowerLamp(ctx, target, timestamp) {
+      const off=state.poweredDown.includes(target.id);
+      drawIsoPrism(ctx,target.x-13,target.y+15,26,12,9,'#667665','#465b4a','#2e4037','#899b7a');
+      ctx.fillStyle='#43574a';ctx.fillRect(target.x-4,target.y-7,8,25);ctx.fillStyle='#71816a';ctx.fillRect(target.x-2,target.y-7,3,25);
+      ctx.fillStyle='#263d32';ctx.fillRect(target.x-14,target.y-19,28,15);ctx.fillStyle=off?'#59665a':'#f5e58a';ctx.fillRect(target.x-10,target.y-16,20,9);
+      if(!off){ctx.fillStyle=`rgba(255,235,130,${.12+((Math.sin(timestamp/180)+1)*.08)})`;ctx.beginPath();ctx.arc(target.x,target.y-11,24,0,Math.PI*2);ctx.fill();}
+      ctx.fillStyle='rgba(22,39,28,.88)';ctx.fillRect(target.x-44,target.y+27,88,15);ctx.fillStyle='#fff7d6';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillText(off?'POWER OFF':'LIGHT ON',target.x,target.y+38);
+    }
+
+    function drawDoorMarker(ctx,x,y,label,timestamp) {
+      const pulse=(Math.sin(timestamp/240)+1)*.5;
+      ctx.save();ctx.fillStyle=`rgba(205,218,142,${.14+pulse*.12})`;ctx.beginPath();ctx.arc(x,y,22+pulse*3,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#d4d9ad';ctx.fillRect(x-10,y-8,20,16);ctx.fillStyle='#293b32';ctx.fillRect(x-6,y-5,12,13);
+      ctx.fillStyle='#f0e8b7';ctx.font='bold 9px sans-serif';ctx.textAlign='center';ctx.fillText(label,x,y+29);ctx.restore();
+    }
+
+    function drawBuildMarker(ctx,site,timestamp) {
+      const pulse=(Math.sin(timestamp/180)+1)*.5;
+      const d=site.depth||28, x=site.x, y=site.y, w=site.w;
+      // This polygon is the same ground footprint used by drawIsoPrism.
+      const A=[x,y], B=[x+w,y], C=[x+w-d,y+d], D=[x-d,y+d];
+      ctx.save();
+      ctx.fillStyle=`rgba(255,220,112,${.08+pulse*.08})`;
+      ctx.beginPath();ctx.moveTo(...A);ctx.lineTo(...B);ctx.lineTo(...C);ctx.lineTo(...D);ctx.closePath();ctx.fill();
+      ctx.strokeStyle=`rgba(255,231,145,${.72+pulse*.28})`;ctx.lineWidth=4;ctx.setLineDash([10,7]);
+      ctx.beginPath();ctx.moveTo(...A);ctx.lineTo(...B);ctx.lineTo(...C);ctx.lineTo(...D);ctx.closePath();ctx.stroke();ctx.setLineDash([]);
+      const labelX=x+w/2-d/2, labelY=y-20;
+      ctx.fillStyle='rgba(32,42,27,.92)';ctx.fillRect(labelX-62,labelY-10,124,19);
+      ctx.fillStyle='#fff0b4';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText('BUILD ZONE',labelX,labelY+4);
+      ctx.fillStyle='#f3dfa0';ctx.beginPath();ctx.arc(site.doorX,site.doorY,7+pulse*2,0,Math.PI*2);ctx.fill();
+      ctx.restore();
+    }
+
+    function drawRuinVines(ctx, timestamp) {
+      ctx.save(); ctx.lineCap='square'; ctx.lineWidth=5; ctx.strokeStyle='#405b43';
+      const sway=Math.sin(timestamp/900)*3;
+      [[8,0,36,65],[945,0,915,82],[0,525,62,470],[960,520,900,460],[350,0,390,52],[650,540,620,488]].forEach(v=>{
+        ctx.beginPath(); ctx.moveTo(v[0],v[1]); ctx.bezierCurveTo(v[0]+18+sway,v[1]+35,v[2]-14-sway,v[3]-18,v[2],v[3]); ctx.stroke();
+        for(let i=0;i<4;i++){const t=(i+1)/5; const x=v[0]+(v[2]-v[0])*t, y=v[1]+(v[3]-v[1])*t; ctx.fillStyle=i%2?'#526d49':'#334b3b'; ctx.fillRect(x-5,y-4,10,5);}
+      });
+      // Cracks in the abandoned concrete paths.
+      ctx.strokeStyle='rgba(13,19,18,.62)'; ctx.lineWidth=2;
+      [[455,335,438,350,447,366],[600,280,615,295,607,311],[300,290,285,306,292,319],[710,430,696,445,704,459]].forEach(a=>{ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(a[2],a[3]);ctx.lineTo(a[4],a[5]);ctx.stroke();});
+      ctx.restore();
+    }
+
+    function drawRuinGroundDetails(ctx, timestamp) {
+      // Crumbled concrete, scattered metal and old cable runs break up the empty floor.
+      const rubble = [
+        [155,185,18,7],[390,215,24,6],[585,300,20,8],[735,385,27,7],
+        [285,465,22,6],[845,250,17,6],[505,115,19,5],[95,365,23,7]
+      ];
+      rubble.forEach(([x,y,w,h],i)=>{
+        ctx.fillStyle=i%2?'rgba(116,126,105,.24)':'rgba(9,17,15,.38)';
+        ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+w,y-3);ctx.lineTo(x+w+5,y+h);ctx.lineTo(x+4,y+h+2);ctx.closePath();ctx.fill();
+        ctx.fillStyle='rgba(185,177,133,.12)';ctx.fillRect(x+4,y+1,Math.max(5,w*.42),2);
+      });
+      // Faded, broken cable traces.
+      ctx.save();ctx.strokeStyle='rgba(17,27,23,.68)';ctx.lineWidth=3;ctx.setLineDash([13,8]);
+      [[190,250,280,280],[690,320,790,350],[300,500,390,475],[610,160,675,190]].forEach(a=>{ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.quadraticCurveTo((a[0]+a[2])/2,a[1]+18,a[2],a[3]);ctx.stroke();});
+      ctx.restore();
+      // Small moss patches in the cracks.
+      [[250,205],[455,445],[820,410],[120,430],[700,115]].forEach(([x,y],i)=>{
+        ctx.fillStyle='rgba(77,105,64,.20)';ctx.beginPath();ctx.ellipse(x,y,13+i%3*4,4, -.15,0,Math.PI*2);ctx.fill();
+      });
+    }
+
+    function drawDeepAbandonment(ctx, timestamp) {
+      // More neglected details: collapsed slabs, rust stains, weeds, broken cables and puddles.
+      const slabs=[[210,205,34,15],[430,185,28,12],[780,285,38,14],[160,405,42,13],[690,465,36,12],[865,390,25,10]];
+      slabs.forEach(([x,y,w,h],i)=>{
+        ctx.fillStyle='rgba(5,12,10,.42)';
+        ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+w,y-5);ctx.lineTo(x+w+8,y+h);ctx.lineTo(x+5,y+h+5);ctx.closePath();ctx.fill();
+        ctx.fillStyle=i%2?'rgba(111,119,99,.26)':'rgba(88,101,86,.24)';
+        ctx.beginPath();ctx.moveTo(x+3,y-3);ctx.lineTo(x+w-4,y-7);ctx.lineTo(x+w+3,y+h-2);ctx.lineTo(x+8,y+h);ctx.closePath();ctx.fill();
+      });
+      // Dark rain pools with a thin reflected edge.
+      [[320,330,25,8],[620,390,34,10],[830,180,22,7],[115,290,18,6]].forEach(([x,y,rx,ry],i)=>{
+        ctx.fillStyle='rgba(4,15,16,.48)';ctx.beginPath();ctx.ellipse(x,y,rx,ry,-.12,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle=`rgba(154,190,164,${.10+.05*Math.sin(timestamp/700+i)})`;ctx.lineWidth=2;
+        ctx.beginPath();ctx.ellipse(x-3,y-1,rx*.62,ry*.42,-.12,0,Math.PI*2);ctx.stroke();
+      });
+      // Tufts of weeds emerging through cracks.
+      [[285,360],[470,470],[735,215],[90,390],[845,330],[560,120],[385,300],[760,490]].forEach(([x,y],i)=>{
+        const sway=Math.sin(timestamp/650+i*1.7)*2;
+        ctx.strokeStyle=i%2?'#405e3c':'#526b43';ctx.lineWidth=3;
+        ctx.beginPath();ctx.moveTo(x,y+7);ctx.lineTo(x-4+sway,y-5);ctx.moveTo(x,y+7);ctx.lineTo(x+5+sway,y-8);ctx.moveTo(x,y+7);ctx.lineTo(x+sway,y-12);ctx.stroke();
+      });
+      // Fallen cable bundles and a few exposed metal fragments.
+      ctx.save();ctx.strokeStyle='rgba(9,18,16,.82)';ctx.lineWidth=5;ctx.lineCap='round';
+      [[150,320,205,345],[545,455,600,430],[710,145,770,170],[365,510,415,485]].forEach(([x1,y1,x2,y2],i)=>{
+        ctx.beginPath();ctx.moveTo(x1,y1);ctx.bezierCurveTo(x1+18,y1+12,x2-16,y2-14,x2,y2);ctx.stroke();
+        ctx.strokeStyle='rgba(133,119,83,.34)';ctx.lineWidth=1.5;ctx.stroke();ctx.strokeStyle='rgba(9,18,16,.82)';ctx.lineWidth=5;
+      });
+      ctx.restore();
+    }
+
+    function drawAbandonedLamp(ctx,x,y,timestamp,index) {
+      const wave=(Math.sin(timestamp/(115+index*19)+index*2.1)+1)*.5;
+      const stutter=((Math.floor(timestamp/(170+index*23)+index*7)%9)===0)?0.12:1;
+      const glow=(.16+wave*.42)*stutter;
+      ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.ellipse(x-3,y+18,13,5,-.1,0,Math.PI*2);ctx.fill();
+      // Bent, rusted post.
+      ctx.strokeStyle='#465044';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(x,y+17);ctx.lineTo(x-2,y-21);ctx.lineTo(x+4,y-28);ctx.stroke();
+      ctx.strokeStyle='#7a7859';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+1,y+10);ctx.lineTo(x,y-19);ctx.stroke();
+      ctx.fillStyle='#263630';ctx.fillRect(x-9,y-34,19,13);
+      ctx.fillStyle=`rgba(235,220,132,${glow})`;ctx.fillRect(x-5,y-31,11,6);
+      ctx.save();ctx.globalAlpha=glow*.48;ctx.fillStyle='#f0df91';ctx.beginPath();ctx.arc(x,y-27,19+wave*5,0,Math.PI*2);ctx.fill();ctx.restore();
+      ctx.fillStyle='rgba(19,28,23,.7)';ctx.fillRect(x-5,y+11,12,4);
+    }
+
+    function drawObjectiveOverlayLabel(ctx,o) {
+      const x=o.x, y=o.y+41;
+      ctx.save();
+      ctx.font='bold 11px sans-serif';ctx.textAlign='center';
+      const label=String(o.title||'조사 지점').toUpperCase();
+      const width=Math.max(88,ctx.measureText(label).width+20);
+      ctx.fillStyle='rgba(9,18,15,.88)';ctx.fillRect(x-width/2,y-12,width,18);
+      ctx.strokeStyle='rgba(220,232,183,.48)';ctx.lineWidth=1;ctx.strokeRect(x-width/2,y-12,width,18);
+      ctx.fillStyle='#f2f1d1';ctx.fillText(label,x,y+1);
+      ctx.restore();
+    }
+
+    function drawBaseTree(ctx, x, y) {
+      ctx.fillStyle='rgba(2,8,6,.42)';ctx.beginPath();ctx.ellipse(x-7,y+27,25,9,-.12,0,Math.PI*2);ctx.fill();
+      drawIsoPrism(ctx,x-3,y+17,12,9,34,'#795f43','#594735','#3d342b','#8b7958');
+      // Three offset, raised canopy tiers make the tree read as a 3D object.
+      drawIsoPrism(ctx,x-19,y-8,38,19,18,'#385c43','#294635','#1e342b','#617b4d');
+      drawIsoPrism(ctx,x-14,y-23,29,15,17,'#4d704b','#35583d','#294631','#7d9660');
+      drawIsoPrism(ctx,x-8,y-36,19,12,15,'#698457','#496b48','#35563c','#9aaa70');
+      ctx.fillStyle='rgba(225,239,180,.32)';ctx.fillRect(x-3,y-34,8,4);
+    }
+
+    // Draw a raised rectangular prism: x/y is the rear-left ground corner.
+    // The map projection's ground-depth axis runs down-left; z is always vertical.
+    function drawIsoPrism(ctx, x, y, w, d, z, topColor, frontColor, sideColor, strokeColor) {
+      const A=[x,y-z], B=[x+w,y-z], C=[x+w-d,y+d-z], D=[x-d,y+d-z];
+      const C0=[x+w-d,y+d], D0=[x-d,y+d], B0=[x+w,y];
+      ctx.fillStyle='rgba(2,8,7,.34)'; ctx.beginPath(); ctx.ellipse(x+w/2-d/2,y+d+3,w*.62,d*.72,0,0,Math.PI*2); ctx.fill();
+      // Front and right vertical walls, then the elevated top plane.
+      ctx.fillStyle=frontColor; ctx.beginPath(); ctx.moveTo(D[0],D[1]);ctx.lineTo(C[0],C[1]);ctx.lineTo(C0[0],C0[1]);ctx.lineTo(D0[0],D0[1]);ctx.closePath();ctx.fill();
+      ctx.fillStyle=sideColor; ctx.beginPath(); ctx.moveTo(B[0],B[1]);ctx.lineTo(C[0],C[1]);ctx.lineTo(C0[0],C0[1]);ctx.lineTo(B0[0],B0[1]);ctx.closePath();ctx.fill();
+      ctx.fillStyle=topColor; ctx.beginPath();ctx.moveTo(...A);ctx.lineTo(...B);ctx.lineTo(...C);ctx.lineTo(...D);ctx.closePath();ctx.fill();
+      ctx.strokeStyle=strokeColor||'rgba(225,235,205,.32)';ctx.lineWidth=2;ctx.stroke();
+      return {A,B,C,D,C0,D0,B0};
+    }
+
+    function drawBaseBuilding(ctx, x, y, w, h, roof, accent, label) {
+      const d=({125:28,145:30,105:26}[w]||Math.max(22,Math.min(34,w*.18))), z=Math.max(34,h*.58);
+      const prism=drawIsoPrism(ctx,x,y,w,d,z,roof,'#68786a','#34483e','#c4c9a5');
+      // Raised roof lip and rooftop equipment create a readable top surface.
+      ctx.strokeStyle='rgba(225,238,205,.62)';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(prism.A[0]+8,prism.A[1]+8);ctx.lineTo(prism.B[0]-8,prism.B[1]+8);ctx.lineTo(prism.C[0]-8,prism.C[1]-5);ctx.stroke();
+      ctx.fillStyle=accent;ctx.beginPath();ctx.moveTo(x+18,y-z+18);ctx.lineTo(x+w-18,y-z+18);ctx.lineTo(x+w-d-18,y+d-z+18);ctx.lineTo(x-d+18,y+d-z+18);ctx.closePath();ctx.fill();
+      // Door and windows are placed on the front vertical wall, not on the roof.
+      const fx=x-d/2, fy=y+d-z;
+      ctx.fillStyle='#243a31';ctx.fillRect(fx+w*.43,fy+5,Math.max(15,w*.14),z-7);
+      ctx.fillStyle='#d6e1b4';ctx.fillRect(fx+13,fy+10,Math.max(17,w*.16),Math.max(9,z*.18));
+      ctx.fillRect(fx+w*.72,fy+10,Math.max(17,w*.16),Math.max(9,z*.18));
+      ctx.fillStyle='rgba(15,27,22,.86)';ctx.fillRect(x+w/2-38,y+d+5,76,14);
+      ctx.fillStyle='#e9f0d8';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillText(label,x+w/2,y+d+16);
+    }
+
+    function drawSolarArray(ctx, x, y) {
+      ctx.fillStyle='rgba(4,10,8,.38)';ctx.beginPath();ctx.ellipse(x+73,y+91,91,17,-.08,0,Math.PI*2);ctx.fill();
+      for(let row=0;row<2;row++) for(let col=0;col<3;col++){
+        const px=x+col*54,py=y+row*43;
+        // Raised support legs and a thick panel edge create visible height above the ground.
+        ctx.strokeStyle='#a8ad91';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(px+5,py+28);ctx.lineTo(px+1,py+48);ctx.moveTo(px+39,py+28);ctx.lineTo(px+43,py+48);ctx.stroke();
+        ctx.fillStyle='#263c3c';ctx.beginPath();ctx.moveTo(px-3,py+1);ctx.lineTo(px+43,py-9);ctx.lineTo(px+48,py+24);ctx.lineTo(px+2,py+35);ctx.closePath();ctx.fill();
+        ctx.fillStyle='#568e9a';ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+40,py-8);ctx.lineTo(px+44,py+21);ctx.lineTo(px+4,py+30);ctx.closePath();ctx.fill();
+        ctx.strokeStyle='#304f59';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px+20,py-4);ctx.lineTo(px+24,py+26);ctx.moveTo(px+2,py+15);ctx.lineTo(px+43,py+7);ctx.stroke();
+        ctx.fillStyle='rgba(190,229,222,.34)';ctx.beginPath();ctx.moveTo(px+4,py+3);ctx.lineTo(px+16,py+1);ctx.lineTo(px+18,py+9);ctx.lineTo(px+6,py+12);ctx.closePath();ctx.fill();
+      }
+      ctx.fillStyle='#d7dfb2';ctx.fillRect(x+69,y+91,6,17);
+    }
+
+    function drawRelay(ctx, x, y) {
+      drawIsoPrism(ctx,x-24,y+48,48,24,12,'#66766a','#46594b','#2e4038','#89977b');
+      ctx.fillStyle='#344a40';ctx.fillRect(x-4,y-2,9,52);ctx.fillStyle='#74877a';ctx.fillRect(x-2,y-2,4,52);
+      ctx.fillStyle='#c2d0ad';ctx.fillRect(x-25,y+1,49,7);ctx.fillRect(x-19,y-22,38,25);
+      ctx.fillStyle='#829d91';ctx.fillRect(x-17,y-19,34,19);ctx.fillStyle='#b8d3c1';ctx.fillRect(x-12,y-15,24,11);
+      ctx.fillStyle='#e7e4b2';ctx.fillRect(x-3,y-39,7,20);ctx.fillRect(x-27,y-35,55,5);
+      ctx.fillStyle='rgba(220,239,196,.28)';ctx.fillRect(x-10,y-14,9,3);
+    }
+
+    function drawBioPlot(ctx, x, y) {
+      drawIsoPrism(ctx,x,y+8,130,24,18,'#9b8052','#765f42','#594a35','#b59a68');
+      ctx.fillStyle='#4c5238';ctx.beginPath();ctx.moveTo(x-13,y-10);ctx.lineTo(x+117,y-10);ctx.lineTo(x+93,y+14);ctx.lineTo(x-37,y+14);ctx.closePath();ctx.fill();
+      for(let i=0;i<5;i++){
+        const px=x+12+i*21;ctx.fillStyle='#456d3c';ctx.fillRect(px,y-25,8,30);ctx.fillStyle='#91b967';ctx.fillRect(px-5,y-29,18,9);ctx.fillStyle='#d0c77c';ctx.fillRect(px+1,y-13,7,6);
+      }
+    }
+
+    function drawGreenhouse(ctx, x, y) {
+      drawIsoPrism(ctx,x,y+75,145,30,66,'rgba(111,157,133,.78)','#587866','#354f43','#c5d8b2');
+      ctx.strokeStyle='#d1dfac';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x-30,y+8);ctx.lineTo(x+115,y+8);ctx.lineTo(x+85,y+38);ctx.lineTo(x-60,y+38);ctx.closePath();ctx.stroke();
+      ctx.beginPath();ctx.moveTo(x+42,y+8);ctx.lineTo(x+12,y+38);ctx.moveTo(x-30,y+8);ctx.lineTo(x-30,y+73);ctx.moveTo(x+115,y+8);ctx.lineTo(x+115,y+73);ctx.stroke();
+      for(let i=0;i<5;i++){ctx.fillStyle='#4e8a4f';ctx.fillRect(x+12+i*23,y+27,9,42);ctx.fillStyle='#acd16f';ctx.fillRect(x+7+i*23,y+23,18,9);}
+    }
+
+    function drawWindTurbine(ctx, x, y) {
+      drawIsoPrism(ctx,x-19,y+57,38,18,13,'#9b9b83','#696f60','#454f45','#c5c7a7');
+      ctx.fillStyle='#c9d1bb';ctx.fillRect(x-4,y-8,9,66);ctx.fillStyle='#e5e8d3';ctx.fillRect(x-2,y-8,4,66);
+      ctx.fillStyle='#dce6cc';ctx.fillRect(x-3,y-42,6,37);ctx.fillRect(x-34,y-10,33,5);ctx.fillRect(x+2,y-10,33,5);
+      ctx.fillStyle='#9ebd8b';ctx.fillRect(x-7,y-14,14,14);ctx.fillStyle='#dbe6c4';ctx.fillRect(x-3,y-11,6,7);
+    }
+
+    function drawBaseObjective(ctx, x, y, id, label, timestamp) {
+      const done=state.baseTasks.includes(id),pulse=done?0:(Math.sin(timestamp/240)+1)*.5;
+      ctx.save();ctx.globalAlpha=done?.35:.35+pulse*.25;ctx.fillStyle=done?'#c7e3a1':'#e6e59b';ctx.beginPath();ctx.ellipse(x-5,y+17,29+pulse*4,10,0,0,Math.PI*2);ctx.fill();ctx.restore();
+      drawIsoPrism(ctx,x-13,y+12,26,13,23,done?'#738d68':'#a9b77b','#526d4d','#344b3b','#d7e5b6');
+      ctx.fillStyle='#253a30';ctx.fillRect(x-9,y-17,18,15);ctx.fillStyle=done?'#c9e2a4':'#dce9ad';ctx.fillRect(x-6,y-14,12,9);
+      ctx.fillStyle='rgba(22,39,28,.88)';ctx.fillRect(x-45,y+31,90,13);ctx.fillStyle='#f0f5e6';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillText(done?'DATA SECURED':label,x,y+41);
+      if(done){ctx.fillStyle='#e8f4d2';ctx.font='bold 17px sans-serif';ctx.fillText('✓',x+17,y-17);}
+    }
+
+    function drawBriefingConsole(ctx, x, y, timestamp) {
+      drawIsoPrism(ctx,x-20,y+15,40,18,18,'#526d57','#40584a','#293f34','#a5bd91');
+      ctx.fillStyle='#263a30';ctx.fillRect(x-15,y-12,30,25);ctx.fillStyle='#9bbd8a';ctx.fillRect(x-11,y-8,22,14);ctx.fillStyle='#d6e8af';ctx.fillRect(x-6,y-4,12,3);
+      if(Math.sin(timestamp/300)>.4){ctx.fillStyle='#f0e89c';ctx.fillRect(x+13,y-17,5,5);}
+      ctx.fillStyle='rgba(22,39,28,.88)';ctx.fillRect(x-38,y+37,76,12);ctx.fillStyle='#f0f5e6';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillText('MISSION HUB',x,y+46);
+    }
+
+    function drawExplorer(ctx, x, y, direction, walkFrame) {
+      const step=Math.floor(walkFrame)%2;
+      ctx.fillStyle='rgba(2,8,7,.48)';ctx.beginPath();ctx.ellipse(x-5,y+19,18,8,-.12,0,Math.PI*2);ctx.fill();
+      // Backpack has a side face; the suit is a raised block with a separate helmet.
+      ctx.fillStyle='#1d3029';ctx.fillRect(x-15,y-9,9,20);ctx.fillStyle='#526b53';ctx.fillRect(x-13,y-11,7,18);
+      ctx.fillStyle='#263b32';ctx.fillRect(x-8,y+7,7,12+(step?2:0));ctx.fillRect(x+2,y+7,7,12+(step?0:2));
+      ctx.fillStyle='#d6c47f';ctx.fillRect(x-10,y+17+(step?2:0),9,4);ctx.fillRect(x+1,y+17+(step?0:2),9,4);
+      ctx.fillStyle='#263b32';ctx.fillRect(x-11,y-10,22,20);ctx.fillStyle='#6f9d6a';ctx.fillRect(x-9,y-8,18,15);
+      ctx.fillStyle='rgba(239,248,218,.45)';ctx.fillRect(x-8,y-7,5,8);ctx.fillStyle='#c7d9ad';ctx.fillRect(x-10,y-19,20,14);
+      ctx.fillStyle='#344d47';ctx.fillRect(x-8,y-17,16,11);ctx.fillStyle='#a9d9d2';
+      if(direction==='left')ctx.fillRect(x-8,y-15,5,7);else if(direction==='right')ctx.fillRect(x+3,y-15,5,7);else ctx.fillRect(x-4,y-15,8,7);
+      ctx.fillStyle='#e2edc7';ctx.fillRect(x-4,y-2,8,5);
+    }
+
+    function updateBasePrompt() {
+      const prompt = document.getElementById('baseInteractionPrompt');
+      if (!prompt) return;
+      if (baseGame && baseGame.action) {
+        prompt.innerHTML = '작업 진행 중… <small>완료될 때까지 잠시 기다려 주세요.</small>';
+        return;
+      }
+      const target = nearestBaseInteractable();
+      if (target) {
+        prompt.innerHTML = `${escapeHtml(target.title)} <small>${escapeHtml(target.subtitle)} · E 키 또는 조사 버튼</small>`;
+      } else {
+        prompt.innerHTML = baseGame?.scene !== 'outside' ? '실내 시설을 조사하세요. <small>출구 표시로 이동하면 도시로 돌아갑니다.</small>' : pendingBuildId ? '표시된 건설 구역으로 이동하세요. <small>구역 앞에서 E 키를 누르면 해당 위치에 건물이 설치됩니다.</small>' : '기지를 자유롭게 탐험하세요. <small>조명과 조사 시설 가까이 이동하면 상호작용할 수 있습니다.</small>';
+      }
+    }
+
+    function addLog(icon, text) {
+      const now = new Date();
+      const time = `${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,'0')}.${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      state.logs.unshift({ icon, text, time });
+      state.logs = state.logs.slice(0, 30);
+    }
+
+    function completeMission(id) {
+      const mission = missions.find(m => m.id === id);
+      if (!mission || state.completedMissions.includes(id)) return;
+      state.completedMissions.push(id);
+      state.xp += mission.xp;
+      state.crystals += mission.crystals;
+      addLog('✅', `미션 완료: ${mission.title} (+${mission.xp} XP, +${mission.crystals} 결정)`);
+      saveState();
+      renderPage();
+      showToast(`미션 완료! +${mission.xp} XP · 에너지 결정 ${mission.crystals}개`);
+    }
+
+
+    function relocatePlayerIfBlocked() {
+      if (!baseGame || baseGame.scene !== 'outside' || baseCanStand(basePlayer.x, basePlayer.y)) return;
+      const origin = { x: basePlayer.x, y: basePlayer.y };
+      let best = null, bestDistance = Infinity;
+      for (let y = 45; y <= 495; y += 12) {
+        for (let x = 35; x <= 925; x += 12) {
+          if (!baseCanStand(x, y)) continue;
+          const distance = (x-origin.x)**2 + (y-origin.y)**2;
+          if (distance < bestDistance) { bestDistance = distance; best = {x,y}; }
+        }
+      }
+      if (best) { basePlayer.x = best.x; basePlayer.y = best.y; }
+    }
+
+    function buildStructure(id) {
+      const building = buildings.find(b => b.id === id);
+      if (!building || state.builtBuildings.includes(id)) return;
+      if (level() < building.requiredLevel) return showToast(`레벨 ${building.requiredLevel}에 도달해야 건설할 수 있어요.`);
+      if (state.crystals < building.cost) return showToast('에너지 결정이 부족해요. 미션을 완료해 보세요.');
+      pendingBuildId = id;
+      basePlayer.x = 490; basePlayer.y = 450;
+      showToast(`${building.name} 건설 위치가 기지에 표시됩니다.`);
+      setPage('base');
+    }
+
+    function resetTestProgress() {
+      const ok = window.confirm('테스트 진행 상황을 초기화할까요? 완료 미션, 탐험 진행, 건설 시설, 경험치, 에너지 결정 및 활동 기록이 기본 상태로 돌아갑니다.');
+      if (!ok) return;
+      if (baseGame?.miniGame) closeBaseMiniGame();
+      pendingBuildId = null;
+      state = defaultState();
+      basePlayer = { x:490, y:450, direction:'up', walkFrame:0 };
+      saveState();
+      updateHeader();
+      showToast('테스트 진행 상황을 초기화했습니다.');
+      renderPage();
+    }
+
+    function unlockArea(id) {
+      const area = areas.find(a => a.id === id);
+      if (!area || state.unlockedAreas.includes(id)) return;
+      if (level() < area.level) return showToast(`레벨 ${area.level}에 도달해야 개방할 수 있어요.`);
+      if (state.crystals < area.cost) return showToast('에너지 결정이 부족해요. 미션을 완료해 보세요.');
+      state.crystals -= area.cost;
+      state.unlockedAreas.push(id);
+      addLog('🗺️', `새로운 지역 개방: ${area.name}`);
+      saveState();
+      renderPage();
+      showToast(`${area.name} 지역이 개방되었어요!`);
+    }
+
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+    }
+
+    document.addEventListener('click', event => {
+      const pageButton = event.target.closest('[data-page]');
+      if (pageButton) return setPage(pageButton.dataset.page);
+      const goButton = event.target.closest('[data-go]');
+      if (goButton) return setPage(goButton.dataset.go);
+      const completeButton = event.target.closest('[data-complete]');
+      if (completeButton) return completeMission(completeButton.dataset.complete);
+      const buildButton = event.target.closest('[data-build]');
+      if (buildButton) return buildStructure(buildButton.dataset.build);
+      const cancelBuild = event.target.closest('[data-cancel-build]');
+      if (cancelBuild) { pendingBuildId = null; return renderPage(); }
+      const areaButton = event.target.closest('[data-area]');
+      if (areaButton) return unlockArea(areaButton.dataset.area);
+      const resetButton = event.target.closest('[data-reset-progress]');
+      if (resetButton) return resetTestProgress();
+    });
+
+    renderPage();
+  </script>
+</body>
+</html>
