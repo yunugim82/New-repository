@@ -886,7 +886,7 @@
       const scene = baseGame?.scene || 'outside';
       if(scene.startsWith('region:')) {
         const areaId=scene.split(':')[1];
-        const exits={desert:{x:92,y:450},forest:{x:92,y:430},highland:{x:92,y:470}};
+        const exits={desert:{x:430,y:450},forest:{x:430,y:430},highland:{x:430,y:470}};
         const p=exits[areaId]||{x:92,y:450};
         return Math.hypot(basePlayer.x-p.x,basePlayer.y-p.y)<78 ? {id:'return-region',type:'region-exit',x:p.x,y:p.y,title:'지역 이동 관문',subtitle:'황폐한 평원으로 돌아가기'} : null;
       }
@@ -1481,7 +1481,7 @@
       // Obstacle silhouettes also serve as clear visual boundaries.
       regionObstacles().forEach((o,i)=>{ctx.fillStyle=id==='forest'?'#263d2c':id==='desert'?'#8c7651':'#424e4a';ctx.fillRect(o.x,o.y,o.w,o.h);ctx.fillStyle='rgba(10,15,12,.25)';ctx.fillRect(o.x+8,o.y+o.h-12,o.w-16,12);ctx.fillStyle=p.accent;ctx.globalAlpha=.45;ctx.fillRect(o.x+12,o.y+12,Math.max(12,o.w*.25),5);ctx.globalAlpha=1;});
       // Landmark and return gate.
-      const gate={x:92,y:id==='forest'?430:id==='highland'?470:450};ctx.fillStyle='#263b32';ctx.fillRect(gate.x-24,gate.y-45,48,52);ctx.strokeStyle='#d8c88d';ctx.lineWidth=4;ctx.strokeRect(gate.x-20,gate.y-41,40,44);ctx.fillStyle='#e7d99b';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText('RETURN',gate.x,gate.y-55);
+      const gate={x:430,y:id==='forest'?430:id==='highland'?470:450};ctx.fillStyle='#263b32';ctx.fillRect(gate.x-24,gate.y-45,48,52);ctx.strokeStyle='#d8c88d';ctx.lineWidth=4;ctx.strokeRect(gate.x-20,gate.y-41,40,44);ctx.fillStyle='#e7d99b';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText('RETURN',gate.x,gate.y-55);
       ctx.fillStyle='rgba(10,20,15,.62)';ctx.fillRect(w/2-115,28,230,34);ctx.fillStyle='#f0f2dd';ctx.font='bold 16px sans-serif';ctx.fillText(p.title,w/2,50);
       drawExplorer(ctx,basePlayer.x,basePlayer.y,basePlayer.direction,basePlayer.walkFrame);
       ctx.restore();
@@ -1958,7 +1958,7 @@
         showToast('황폐한 평원으로 이동했습니다.');
       } else {
         baseGame.scene=`region:${id}`; baseGame.currentBuildingId=null; baseGame.outsideReturn=null;
-        basePlayer.x=170; basePlayer.y=450; basePlayer.direction='right';
+        basePlayer.x=480; basePlayer.y=450; basePlayer.direction='right';
         const names={desert:'태양의 사막',forest:'생명의 숲',highland:'바람의 고원'};
         showToast(`${names[id]||'새 지역'}에 도착했습니다.`);
       }
