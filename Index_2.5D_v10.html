@@ -932,12 +932,14 @@
       const timingTarget = 40 + Math.floor(Math.random()*26);
       const timingStart = Math.max(8, timingTarget - 7);
       const timingEnd = Math.min(92, timingTarget + 7);
-      const leakCorrect = Math.floor(Math.random()*3);
-      const leakValues = Array.from({length:3},(_,i)=>({standby:i===leakCorrect?Number((2.4+Math.random()*2).toFixed(1)):Number((0.2+Math.random()*.7).toFixed(1)),active:Number((1.4+Math.random()*1.2).toFixed(1))}));
       const efficiencyValues = shuffle(Array.from({length:10},(_,i)=>7+i)).slice(0,3);
       const efficiencyCorrect = efficiencyValues.indexOf(Math.min(...efficiencyValues));
       const diagnoseCorrect = Math.floor(Math.random()*3);
-      const diagnoseRows = Array.from({length:3},(_,i)=>({temp:i===diagnoseCorrect?Math.floor(78+Math.random()*22):Math.floor(32+Math.random()*17), warning:i===diagnoseCorrect?'경고 점멸':'정상 표시'}));
+      const diagnoseRows = Array.from({length:4},(_,i)=>({temp:i===diagnoseCorrect?Math.floor(82+Math.random()*13):Math.floor(30+Math.random()*19), voltage:i===diagnoseCorrect?Number((8.1+Math.random()*1.1).toFixed(1)):Number((11.7+Math.random()*0.8).toFixed(1)), vibration:i===diagnoseCorrect?Number((7.2+Math.random()*1.8).toFixed(1)):Number((1.0+Math.random()*1.8).toFixed(1))}));
+      const wireCodes = shuffle(['17','24','31','46']);
+      const wirePairs = shuffle([0,1,2,3]).map((terminal, i)=>({code:wireCodes[i],terminal}));
+      const leakCorrect = Math.floor(Math.random()*4);
+      const leakValues = Array.from({length:4},(_,i)=>({standby:i===leakCorrect?Number((1.8+Math.random()*.7).toFixed(1)):Number((.15+Math.random()*.45).toFixed(1)), active:Number((2.8+Math.random()*1.8).toFixed(1))}));
       const loadTarget = partition(12);
       const renewableTarget = partition(10);
       const switchPattern = Array.from({length:9},()=>0);
@@ -945,17 +947,17 @@
       const classifyItems = shuffle((target.choices || ['낮은 효율 장치','고효율 장치','손상된 장치']).map((label,index)=>({label,index})));
       const classifyCorrect = Math.max(0,classifyItems.findIndex(item=>item.index===1));
       const configs = {
-        unplug: { instruction:'가상 멀티탭에서 표시된 소비 전력을 확인하세요. 고전력 플러그를 눌러 분리하면 과부하 표시가 사라집니다.', kicker:'SAFE LOAD CONTROL', content:'<div class="mission-choice-list"><button type="button" data-plug="0">전기 히터 · 1500 W <b class="plug-state">연결 중</b></button><button type="button" data-plug="1">전기 주전자 · 1200 W <b class="plug-state">연결 중</b></button><button type="button" data-plug="2">탁상 조명 · 40 W <b class="plug-state">연결 중</b></button><button type="button" data-plug="3">충전기 · 20 W <b class="plug-state">연결 중</b></button></div><div class="mini-feedback" id="plugLoad">현재 부하 2760 W · 과부하</div>' },
+        unplug: { instruction:'가상 배전 패널의 총부하를 제한값 이하로 낮추세요. 통신 장치와 안전 조명은 반드시 유지해야 합니다. 불필요한 장치를 하나씩 분리하고, 남은 부하와 필수 장치 상태를 함께 확인하세요.', kicker:'SAFE LOAD CONTROL', content:'<div class="meter-row"><b>허용 부하</b><strong>1,000 W</strong></div><div class="mission-choice-list"><button type="button" data-plug="0">전기 히터 · 1,500 W <b class="plug-state">연결 중</b></button><button type="button" data-plug="1">전기 주전자 · 1,200 W <b class="plug-state">연결 중</b></button><button type="button" data-plug="2">대형 화면 · 500 W <b class="plug-state">연결 중</b></button><button type="button" disabled>통신 중계기 · 350 W <b>필수 유지</b></button><button type="button" disabled>안전 조명 · 150 W <b>필수 유지</b></button></div><div class="mini-feedback" id="plugLoad">현재 부하 3,700 W · 과부하</div>' },
         sequence: { instruction:'표시되는 신호를 기억한 뒤 같은 순서로 입력하세요.', kicker:'SIGNAL MEMORY', content:'<div class="mini-sequence" id="miniSequence"><span>?</span><span>?</span><span>?</span></div><div class="mini-buttons"><button type="button" data-mini="1">Ⅰ</button><button type="button" data-mini="2">Ⅱ</button><button type="button" data-mini="3">Ⅲ</button></div>' },
         balance: { instruction:`움직이는 표시가 목표 범위(${timingStart}~${timingEnd}) 안에 들어왔을 때 정지 버튼을 누르세요. 범위는 미션마다 달라집니다.`, kicker:'PRECISION TIMING', content:`<div class="timing-meter"><div class="timing-target" style="left:${timingStart}%;width:${timingEnd-timingStart}%"></div><div class="timing-cursor" id="timingCursor"></div></div><div class="timing-scale"><span>0</span><b>목표 범위 ${timingStart}~${timingEnd}</b><span>100</span></div><button type="button" class="mini-submit" id="timingStop">타이밍 정지</button>` },
         connect: { instruction:'회로 부품의 작동 순서를 맞춰 전력 흐름을 복구하세요.', kicker:'CIRCUIT ORDER', content:'<div class="mini-sequence"><span>발전기</span><span>변환기</span><span>저장고</span></div><div class="mini-buttons"><button type="button" data-connect="1">①</button><button type="button" data-connect="2">②</button><button type="button" data-connect="3">③</button></div>' },
         classify: { instruction:'목표에 맞는 항목을 하나 선택하세요.', kicker:'RESOURCE ANALYSIS', content:`<div class="mini-buttons mini-choice">${classifyItems.map((item,i)=>`<button type="button" data-choice="${i}">${item.label}</button>`).join('')}</div>` },
-        wire: { instruction:'왼쪽 전선 단자를 먼저 고른 뒤, 오른쪽에서 같은 색의 연결 지점을 선택하세요. 세 쌍을 모두 연결하면 성공입니다.', kicker:'WIRE REPAIR', content:'<div class="wire-board"><div class="wire-column"><button class="wire-port" data-wire-source="red">● 빨강</button><button class="wire-port" data-wire-source="blue">● 파랑</button><button class="wire-port" data-wire-source="yellow">● 노랑</button></div><div class="wire-column"><button class="wire-port" data-wire-target="yellow">노랑 단자</button><button class="wire-port" data-wire-target="red">빨강 단자</button><button class="wire-port" data-wire-target="blue">파랑 단자</button></div></div>' },
+        wire: { instruction:'중계기에서 네 신호선을 알맞은 단자에 연결하세요. 왼쪽 선의 신호 번호와 오른쪽 단자에 표시된 신호 번호를 비교해야 합니다. 선을 선택한 다음 대응하는 단자를 누르세요.', kicker:'WIRE REPAIR', content:`<div class="wire-board"><div class="wire-column"><b>입력 케이블</b>${wirePairs.map((p,i)=>`<button class="wire-port" data-wire-source="${p.code}">케이블 ${'ABCD'[i]} · 신호 ${p.code}</button>`).join('')}</div><div class="wire-column"><b>중계기 단자</b>${shuffle(wirePairs).map((p)=>`<button class="wire-port" data-wire-target="${p.code}">단자 ${p.terminal+1} · 신호 ${p.code}</button>`).join('')}</div></div><div class="mini-feedback">연결 진행 0/4</div>` },
         route: { instruction:'각 전력 통로를 눌러 방향을 회전시키세요. 발전기에서 축전지까지 이어지는 세 구간의 방향을 맞추면 됩니다.', kicker:'POWER ROUTING', content:'<div class="mini-sequence" id="routeReadout"><span>발전기</span><span>└</span><span>┐</span><span>축전지</span></div><div class="mini-buttons"><button type="button" data-route="0">구간 1 회전</button><button type="button" data-route="1">구간 2 회전</button><button type="button" data-route="2">구간 3 회전</button></div><div class="mini-feedback">현재 방향: 0 / 0 / 0</div><button type="button" class="mini-submit" id="routeSubmit">전력 흐름 검사</button>' },
         switchgrid: { instruction:'목표 배열에 표시된 다섯 개의 주요 분기만 켜세요. 3×3 스위치를 맞춘 뒤 검사합니다. 화면에 표시된 목표 배열과 일치시켜야 합니다.', kicker:'GRID ISOLATION', content:`<div class="mini-sequence">${switchPattern.map(v=>`<span>${v?'●':'○'}</span>`).join('')}</div><div class="mini-grid" id="switchGrid">${Array.from({length:9},(_,i)=>`<button type="button" data-switch="${i}">○</button>`).join('')}</div><button type="button" class="mini-submit" id="switchSubmit">전력망 검사</button>` },
-        diagnose: { instruction:'각 모듈의 점검 버튼을 눌러 상태를 확인하세요. 고장 모듈을 찾으면 분리한 뒤 교체 부품을 장착하세요.', kicker:'MODULE DIAGNOSTICS', content:`<div class="device-work-list">${diagnoseRows.map((row,i)=>`<div class="device-work"><div><b>${target.id==='drone'?'드론 모듈':target.id==='lab-sample'?'센서 모듈':'기록 장치 모듈'} ${'ABC'[i]}</b><small class="module-status" data-module-status="${i}">점검 전</small></div><button type="button" data-inspect="${i}">점검</button></div>`).join('')}</div><div id="repairAction"></div>` },
+        diagnose: { instruction:'네 개 모듈을 모두 진단하세요. 온도·전압·진동값을 비교해 이상 모듈을 추론한 뒤, 해당 모듈을 선택해 교체 절차를 진행하세요.', kicker:'DRONE DIAGNOSTICS', content:`<div class="device-work-list">${diagnoseRows.map((row,i)=>`<div class="device-work"><div><b>드론 모듈 ${'ABCD'[i]}</b><small class="module-status" data-module-status="${i}">진단 대기</small></div><button type="button" data-inspect="${i}">센서 측정</button></div>`).join('')}</div><div id="repairAction"></div>` },
         load: { instruction:'총 12단위의 전력을 세 장치에 분배하세요. 통신 4, 조명 3, 저장 5 단위가 되도록 조정한 뒤 확인하세요.', kicker:'ENERGY ALLOCATION', content:`${['통신','조명','저장'].map((name,i)=>`<div class="load-row"><b>${name}</b><input type="range" min="0" max="12" value="${Math.max(0,loadTarget[i]-1)}" data-load="${i}"><span data-load-value="${i}">${Math.max(0,loadTarget[i]-1)}</span></div>`).join('')}<p>목표 분배: 통신 ${loadTarget[0]}, 조명 ${loadTarget[1]}, 저장 ${loadTarget[2]} (총 12)</p><button type="button" class="mini-submit" id="loadSubmit">분배 확인</button>` },
-        leak: { instruction:'각 장치의 대기 전력 수치를 확인하세요. 비정상적으로 전력을 소비하는 장치의 차단 스위치를 내려 누수를 멈추세요.', kicker:'STANDBY POWER ISOLATION', content:`<div class="device-work-list">${leakValues.map((v,i)=>`<div class="device-work"><div><b>장치 ${'ABC'[i]}</b><small>대기 ${v.standby} kWh · 작동 ${v.active} kWh</small></div><button type="button" data-leak-switch="${i}">전원 켜짐</button></div>`).join('')}</div>` },
+        leak: { instruction:'네 장치의 대기 상태와 작동 상태 전력 기록을 조사하세요. 작동할 때와 달리 대기 중에도 전력을 많이 소비하는 장치를 찾아야 합니다. 모든 기록을 확인한 뒤 의심 장치의 차단 스위치를 내리세요.', kicker:'STANDBY POWER INVESTIGATION', content:`<div class="device-work-list">${leakValues.map((v,i)=>`<div class="device-work"><div><b>장치 ${'ABCD'[i]}</b><small class="leak-reading" data-leak-reading="${i}">측정 기록 잠김</small></div><button type="button" data-leak-inspect="${i}">기록 확인</button><button type="button" data-leak-switch="${i}" disabled>차단</button></div>`).join('')}</div><div class="mini-feedback" id="leakProgress">기록 확인 0/4</div>` },
         efficiency: { instruction:'구동 출력을 조절하세요. 작업 성능은 80% 이상 유지하면서 소비 전력을 낮추는 설정을 찾아 적용하세요.', kicker:'DRIVE OUTPUT TUNING', content:`<div class="adjust-control"><button type="button" data-adjust="-5">−</button><span class="adjust-value" id="adjustValue">100%</span><button type="button" data-adjust="5">+</button></div><div class="meter-row"><b>작업 성능</b><div class="base-progress-track"><div class="base-progress-fill" id="workOutput" style="width:100%"></div></div><span id="workOutputText">100%</span></div><div class="meter-row"><b>소비 전력</b><div class="base-progress-track"><div class="base-progress-fill" id="workPower" style="width:100%"></div></div><span id="workPowerText">100%</span></div><button type="button" class="mini-submit" id="applyEfficiency">설정 적용</button>` },
         priority: { instruction:'비상 전력이 부족합니다. 생존·안전·통신 유지에 꼭 필요한 세 시설을 선택한 뒤 우선순위를 확정하세요.', kicker:'EMERGENCY PRIORITY', content:'<div class="mission-choice-list"><button type="button" data-priority="comms">통신 중계기</button><button type="button" data-priority="life">생명 유지 장치</button><button type="button" data-priority="decor">장식 조명</button><button type="button" data-priority="water">정수 장치</button><button type="button" data-priority="display">대형 안내 화면</button></div><button type="button" class="mini-submit" id="prioritySubmit">우선순위 확정</button>' },
         insulate: { instruction:'벽면에 표시된 세 곳의 틈새를 눌러 단열 패치를 설치하세요. 세 곳을 모두 보강하면 열 손실이 줄어듭니다.', kicker:'THERMAL PATCH WORK', content:'<div class="patch-grid"><button type="button" data-patch="0">틈새 1<br>패치 설치</button><button type="button" data-patch="1">틈새 2<br>패치 설치</button><button type="button" data-patch="2">틈새 3<br>패치 설치</button></div><div id="patchProgress">단열 보강 0/3</div>' },
@@ -970,21 +972,19 @@
       overlay.className = 'mini-game-overlay';
       overlay.innerHTML = `<div class="mini-game-panel ${wideTypes.includes(gameType) ? 'wide' : ''}" role="dialog" aria-modal="true" aria-label="${escapeHtml(title)}"><div class="mini-game-kicker">FIELD TASK / ${config.kicker}</div><h3>${escapeHtml(title)}</h3><p>${config.instruction}</p>${config.content}<div class="mini-feedback" id="miniFeedback">작업을 진행하세요.</div><button class="mini-cancel" type="button" data-mini-cancel>작업 취소</button></div>`;
       screen.appendChild(overlay);
-      baseGame.miniGame = { target, overlay, gameType, sequence: shuffle([1,2,3]), input:[], locked:gameType==='sequence', wireSelection:null, wireDone:[], rotations:[0,0,0], timingTarget, leakCorrect, efficiencyCorrect, diagnoseCorrect, loadTarget, renewableTarget, switchPattern, classifyCorrect };
+      baseGame.miniGame = { target, overlay, gameType, sequence: shuffle([1,2,3]), input:[], locked:gameType==='sequence', wireSelection:null, wireDone:[], rotations:[0,0,0], timingTarget, leakCorrect, leakValues, efficiencyCorrect, diagnoseCorrect, diagnoseRows, wirePairs, loadTarget, renewableTarget, switchPattern, classifyCorrect };
       const feedback = overlay.querySelector('#miniFeedback');
       const succeed = () => { const game=baseGame?.miniGame; if(!game)return; game.locked=true; feedback.textContent='점검 및 복구가 완료되었습니다. 현장 작업을 진행합니다.'; window.setTimeout(()=>finishBaseMiniGame(),450); };
       if (gameType === 'unplug') {
-        const disconnected=new Set();
-        const loadNode=overlay.querySelector('#plugLoad');
-        const plugs=[1500,1200,40,20];
+        const disconnected=new Set(), loadNode=overlay.querySelector('#plugLoad'), plugs=[1500,1200,500,350,150];
         overlay.querySelectorAll('[data-plug]').forEach(button=>button.addEventListener('click',()=>{
           const game=baseGame?.miniGame;if(!game||game.locked)return;
           const i=Number(button.dataset.plug);if(disconnected.has(i))return;
           disconnected.add(i);button.disabled=true;button.querySelector('.plug-state').textContent='분리됨';
           const total=plugs.reduce((sum,w,j)=>sum+(disconnected.has(j)?0:w),0);
-          loadNode.textContent=`현재 부하 ${total} W · ${total<=1600?'안전 범위':'과부하'}`;
-          feedback.textContent=`플러그 ${disconnected.size}개 분리 · 남은 부하를 확인하세요.`;
-          if(total<=1600)succeed();
+          loadNode.textContent=`현재 부하 ${total} W · ${total<=1000?'허용 범위':'과부하'}`;
+          feedback.textContent=`불필요 장치 ${disconnected.size}/3개 분리 · 필수 장치는 유지 중입니다.`;
+          if(total<=1000)succeed();
         }));
       } else if (gameType === 'sequence') {
         const sequenceNode=overlay.querySelector('#miniSequence');
@@ -1029,8 +1029,25 @@
       } else if (gameType === 'classify') {
         overlay.querySelectorAll('[data-choice]').forEach(button=>button.addEventListener('click',()=>{if(Number(button.dataset.choice)===baseGame.miniGame.classifyCorrect)succeed();else feedback.textContent='이 항목은 이번 복구 목표에 적합하지 않습니다. 다시 선택하세요.';}));
       } else if (gameType === 'wire') {
-        overlay.querySelectorAll('[data-wire-source]').forEach(button=>button.addEventListener('click',()=>{const game=baseGame?.miniGame;if(!game||game.locked)return;game.wireSelection=button.dataset.wireSource;overlay.querySelectorAll('[data-wire-source]').forEach(b=>b.classList.toggle('selected',b===button));feedback.textContent=`${game.wireSelection} 전선을 선택했습니다. 오른쪽의 같은 색 단자를 고르세요.`;}));
-        overlay.querySelectorAll('[data-wire-target]').forEach(button=>button.addEventListener('click',()=>{const game=baseGame?.miniGame;if(!game||game.locked)return;if(!game.wireSelection){feedback.textContent='먼저 왼쪽에서 연결할 전선을 선택하세요.';return;}const targetColor=button.dataset.wireTarget;if(targetColor!==game.wireSelection){feedback.textContent='연결이 맞지 않습니다. 전선 색과 단자 색을 다시 확인하세요.';game.wireSelection=null;overlay.querySelectorAll('.wire-port').forEach(b=>b.classList.remove('selected'));return;}if(!game.wireDone.includes(targetColor)){game.wireDone.push(targetColor);button.classList.add('done');button.textContent='✓ 연결됨';const source=overlay.querySelector(`[data-wire-source="${targetColor}"]`);source.classList.add('done');source.classList.remove('selected');source.disabled=true;feedback.textContent=`${game.wireDone.length}/3개 연결 완료`;}game.wireSelection=null;overlay.querySelectorAll('[data-wire-source]').forEach(b=>b.classList.remove('selected'));if(game.wireDone.length===3)succeed();}));
+        overlay.querySelectorAll('[data-wire-source]').forEach(button=>button.addEventListener('click',()=>{
+          const game=baseGame?.miniGame;if(!game||game.locked)return;
+          game.wireSelection=button.dataset.wireSource;
+          overlay.querySelectorAll('[data-wire-source]').forEach(b=>b.classList.toggle('selected',b===button));
+          feedback.textContent=`신호 ${game.wireSelection} 케이블을 선택했습니다. 같은 신호 번호가 표시된 단자를 찾으세요.`;
+        }));
+        overlay.querySelectorAll('[data-wire-target]').forEach(button=>button.addEventListener('click',()=>{
+          const game=baseGame?.miniGame;if(!game||game.locked)return;
+          if(!game.wireSelection){feedback.textContent='먼저 왼쪽에서 연결할 케이블을 선택하세요.';return;}
+          const code=button.dataset.wireTarget;
+          if(code!==game.wireSelection){feedback.textContent='신호가 일치하지 않습니다. 연결을 다시 확인하세요.';game.wireSelection=null;overlay.querySelectorAll('.wire-port').forEach(b=>b.classList.remove('selected'));return;}
+          if(!game.wireDone.includes(code)){
+            game.wireDone.push(code);button.classList.add('done');button.textContent='✓ 연결됨';
+            const source=overlay.querySelector(`[data-wire-source="${code}"]`);source.classList.add('done');source.classList.remove('selected');source.disabled=true;button.disabled=true;
+            feedback.textContent=`신호선 연결 ${game.wireDone.length}/4 완료`;
+          }
+          game.wireSelection=null;overlay.querySelectorAll('[data-wire-source]').forEach(b=>b.classList.remove('selected'));
+          if(game.wireDone.length===4)succeed();
+        }));
       } else if (gameType === 'route') {
         overlay.querySelectorAll('[data-route]').forEach(button=>button.addEventListener('click',()=>{const game=baseGame?.miniGame;if(!game||game.locked)return;const i=Number(button.dataset.route);game.rotations[i]=(game.rotations[i]+1)%4;button.textContent=`구간 ${i+1} 회전 · ${game.rotations[i]}`;feedback.textContent=`현재 회전: ${game.rotations.join(' / ')}`;}));
         overlay.querySelector('#routeSubmit').addEventListener('click',()=>{if(baseGame?.miniGame?.rotations.join(',')==='1,2,0')succeed();else feedback.textContent='전력 경로가 끊겨 있습니다. 구간의 방향을 다시 조정하세요.';});
@@ -1042,9 +1059,23 @@
         overlay.querySelectorAll('[data-load]').forEach(input=>input.addEventListener('input',()=>{overlay.querySelector(`[data-load-value="${input.dataset.load}"]`).textContent=input.value;}));
         overlay.querySelector('#loadSubmit').addEventListener('click',()=>{const values=[...overlay.querySelectorAll('[data-load]')].map(input=>Number(input.value));if(values.join(',')===baseGame.miniGame.loadTarget.join(','))succeed();else feedback.textContent=`분배 합계 ${values.reduce((a,b)=>a+b,0)}/12. 목표 분배를 확인해 다시 조정하세요.`;});
       } else if (gameType === 'leak') {
+        const inspected=new Set();
+        overlay.querySelectorAll('[data-leak-inspect]').forEach(button=>button.addEventListener('click',()=>{
+          const i=Number(button.dataset.leakInspect);if(inspected.has(i))return;
+          inspected.add(i);const v=leakValues[i];
+          overlay.querySelector(`[data-leak-reading="${i}"]`).textContent=`대기 ${v.standby.toFixed(1)} kWh · 작동 ${v.active.toFixed(1)} kWh`;
+          button.disabled=true;button.textContent='확인 완료';
+          overlay.querySelector(`[data-leak-switch="${i}"]`).disabled=false;
+          overlay.querySelector('#leakProgress').textContent=`기록 확인 ${inspected.size}/4`;
+          feedback.textContent=inspected.size===4?'네 장치의 대기/작동 전력 차이를 비교하고 누수 장치를 차단하세요.':'다른 장치의 기록도 확인해 비교하세요.';
+        }));
         overlay.querySelectorAll('[data-leak-switch]').forEach(button=>button.addEventListener('click',()=>{
-          const i=Number(button.dataset.leakSwitch);if(i!==leakCorrect){feedback.textContent='이 장치는 대기 전력 범위가 정상입니다. 스위치를 다시 켜고 다른 장치를 점검하세요.';button.textContent='전원 켜짐';return;}
-          button.disabled=true;button.textContent='차단 완료';button.classList.add('correct');feedback.textContent='대기 전력 누수가 차단되었습니다.';succeed();
+          const game=baseGame?.miniGame;if(!game||game.locked)return;
+          const i=Number(button.dataset.leakSwitch);
+          if(inspected.size!==4){feedback.textContent='네 장치의 기록을 모두 확인한 뒤 차단하세요.';return;}
+          if(i!==leakCorrect){feedback.textContent='이 장치는 대기 전력 소비가 정상 범위입니다. 기록을 다시 비교하세요.';return;}
+          button.disabled=true;button.textContent='차단 완료';button.classList.add('correct');
+          feedback.textContent='비정상 대기 전력 장치를 찾아 차단했습니다.';succeed();
         }));
       } else if (gameType === 'efficiency') {
         let output=100;
@@ -1052,8 +1083,30 @@
         overlay.querySelectorAll('[data-adjust]').forEach(button=>button.addEventListener('click',()=>{output=Math.max(50,Math.min(100,output+Number(button.dataset.adjust)));updateAdjust();}));
         overlay.querySelector('#applyEfficiency').addEventListener('click',()=>{if(output>=80&&output<=85){feedback.textContent='필요 성능을 유지하면서 소비 전력을 줄였습니다.';succeed();}else feedback.textContent=output>85?'출력을 조금 더 낮춰 보세요.':'작업 성능이 기준보다 낮습니다. 출력을 높이세요.';});
       } else if (gameType === 'diagnose') {
-        let faultyRevealed=false;
-        overlay.querySelectorAll('[data-inspect]').forEach(button=>button.addEventListener('click',()=>{const i=Number(button.dataset.inspect);const status=overlay.querySelector(`[data-module-status="${i}"]`);status.textContent=diagnoseRows[i].warning+' · '+diagnoseRows[i].temp+'℃';button.textContent='점검 완료';button.disabled=true;if(i===diagnoseCorrect){faultyRevealed=true;overlay.querySelector('#repairAction').innerHTML='<button type="button" class="task-action" id="replaceModule">고장 모듈 분리 후 교체</button>';feedback.textContent='고장 모듈을 찾았습니다. 교체 작업을 진행하세요.';overlay.querySelector('#replaceModule').addEventListener('click',()=>succeed());}else feedback.textContent='정상 모듈입니다. 다른 모듈도 점검하세요.';}));
+        const inspected=new Set();
+        overlay.querySelectorAll('[data-inspect]').forEach(button=>button.addEventListener('click',()=>{
+          const i=Number(button.dataset.inspect);if(inspected.has(i))return;
+          inspected.add(i);const row=diagnoseRows[i];
+          overlay.querySelector(`[data-module-status="${i}"]`).textContent=`온도 ${row.temp}℃ · 전압 ${row.voltage}V · 진동 ${row.vibration}mm/s`;
+          button.textContent='측정 완료';button.disabled=true;
+          feedback.textContent=`센서 측정 ${inspected.size}/4 완료. 네 모듈의 값을 비교하세요.`;
+          if(inspected.size===4){
+            overlay.querySelector('#repairAction').innerHTML=`<p>측정값을 비교해 이상 모듈을 선택하세요.</p><div class="mini-buttons">${['A','B','C','D'].map((v,j)=>`<button type="button" data-fault-choice="${j}">모듈 ${v}</button>`).join('')}</div>`;
+            overlay.querySelectorAll('[data-fault-choice]').forEach(choice=>choice.addEventListener('click',()=>{
+              if(Number(choice.dataset.faultChoice)!==diagnoseCorrect){feedback.textContent='이 모듈의 측정값은 다른 모듈과 비교했을 때 정상 범위입니다. 다시 분석하세요.';return;}
+              overlay.querySelector('#repairAction').innerHTML='<p>이상 모듈을 확인했습니다. 교체 절차를 순서대로 수행하세요.</p><div class="mini-buttons"><button type="button" data-repair-step="1">① 전원 격리</button><button type="button" data-repair-step="2" disabled>② 고장 모듈 분리</button><button type="button" data-repair-step="3" disabled>③ 정상 모듈 장착</button></div>';
+              let step=1;
+              overlay.querySelectorAll('[data-repair-step]').forEach(action=>action.addEventListener('click',()=>{
+                if(Number(action.dataset.repairStep)!==step)return;
+                action.disabled=true;action.textContent='✓ 완료';step++;
+                const next=overlay.querySelector(`[data-repair-step="${step}"]`);
+                if(next)next.disabled=false;else succeed();
+                feedback.textContent=step===2?'전원 격리 완료. 고장 모듈을 분리하세요.':step===3?'분리 완료. 정상 모듈을 장착하세요.':'드론 모듈 교체 완료.';
+              }));
+              feedback.textContent='이상 모듈을 판별했습니다. 교체 절차를 시작하세요.';
+            }));
+          }
+        }));
       } else if (gameType === 'insulate') {
         const patched=new Set();overlay.querySelectorAll('[data-patch]').forEach(button=>button.addEventListener('click',()=>{const i=Number(button.dataset.patch);if(patched.has(i))return;patched.add(i);button.classList.add('fixed');button.textContent='보강 완료';overlay.querySelector('#patchProgress').textContent=`단열 보강 ${patched.size}/3`;if(patched.size===3)succeed();}));
       } else if (gameType === 'priority') {
