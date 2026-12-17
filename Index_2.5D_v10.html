@@ -1055,7 +1055,7 @@
       if (fill) fill.style.width = `${progress}%`;
       const canvasRect = baseGame.canvas.getBoundingClientRect();
       const progressBox = document.getElementById('baseProgress');
-      if (progressBox && canvasRect.width) { const px=145+0.78*basePlayer.x+0.23*basePlayer.y; const py=16+0.14*basePlayer.x+0.70*basePlayer.y; progressBox.style.left = `${px / 960 * 100}%`; progressBox.style.top = `${py / 540 * 100 - 3}%`; }
+      if (progressBox && canvasRect.width) { const point=baseWorldToScreen(basePlayer.x,basePlayer.y); progressBox.style.left = `${point.x / 960 * 100}%`; progressBox.style.top = `${point.y / 540 * 100 - 3}%`; }
       if (progress >= 100) {
         baseGame.action = null;
         const box = document.getElementById('baseProgress');
@@ -1148,13 +1148,37 @@
       basePlayer.walkFrame += dt * 10;
     }
 
+    // 게임 화면 전체를 하나의 직사각형 평면처럼 회전하고 캔버스 안에 맞춘다.
+    const BASE_CAMERA_ANGLE = -10 * Math.PI / 180;
+    function baseCameraScale() {
+      const c = Math.abs(Math.cos(BASE_CAMERA_ANGLE));
+      const sn = Math.abs(Math.sin(BASE_CAMERA_ANGLE));
+      return Math.min(960 / (960 * c + 540 * sn), 540 / (960 * sn + 540 * c));
+    }
+    function applyBaseCamera(ctx) {
+      const scale = baseCameraScale();
+      ctx.translate(480, 270);
+      ctx.rotate(BASE_CAMERA_ANGLE);
+      ctx.scale(scale, scale);
+      ctx.translate(-480, -270);
+    }
+    function baseWorldToScreen(x, y) {
+      const scale = baseCameraScale();
+      const dx = x - 480, dy = y - 270;
+      const c = Math.cos(BASE_CAMERA_ANGLE), sn = Math.sin(BASE_CAMERA_ANGLE);
+      return {
+        x: 480 + scale * (c * dx - sn * dy),
+        y: 270 + scale * (sn * dx + c * dy)
+      };
+    }
+
     function drawBaseWorld(ctx, timestamp) {
       const w = 960, h = 540;
       ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = '#172322'; ctx.fillRect(0, 0, w, h);
       ctx.save();
-      // A calmer oblique camera: near-horizontal X axis and a clear diagonal ground-depth axis.
-      ctx.transform(0.78, 0.14, 0.23, 0.70, 145, 16);
+      // 화면의 가로·세로 비율을 유지한 채 게임 장면 전체를 회전한다.
+      applyBaseCamera(ctx);
       ctx.fillStyle = '#303a38'; ctx.fillRect(-150, -80, 1250, 720);
       const skyFade = ctx.createLinearGradient(0, 0, 0, h); skyFade.addColorStop(0, '#3c5148'); skyFade.addColorStop(.48, '#303e38'); skyFade.addColorStop(1, '#202d2b'); ctx.fillStyle = skyFade; ctx.fillRect(0, 0, w, h);
       ctx.fillStyle = 'rgba(173,190,145,.045)'; ctx.fillRect(0, 190, w, 52); ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(0, 430, w, 110);
@@ -1270,8 +1294,8 @@
       ctx.clearRect(0,0,960,540);
       ctx.fillStyle = '#101819'; ctx.fillRect(0,0,960,540);
       ctx.save();
-      // Use the same low-rotation projection indoors so both spaces share one camera angle.
-      ctx.transform(0.78, 0.14, 0.23, 0.70, 145, 16);
+      // 실외와 동일한 전체 화면 회전 카메라를 사용한다.
+      applyBaseCamera(ctx);
       ctx.fillStyle='#171f20'; ctx.fillRect(-150,-80,1250,720);
       ctx.fillStyle='#303b38'; ctx.fillRect(38,38,884,464);
       ctx.fillStyle='#46504a'; ctx.fillRect(52,52,856,436);
