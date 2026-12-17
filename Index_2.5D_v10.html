@@ -595,7 +595,7 @@
           <div class="base-game-screen">
             <canvas id="baseGameCanvas" width="960" height="540" tabindex="0" aria-label="탐험대원을 움직여 루미나 기지를 탐험하는 게임 화면"></canvas>
             <div class="base-map-hud">
-              <div class="base-map-chip">LUMINA RUINS <span>· AREA 01</span></div>
+              <div class="base-map-chip" id="baseAreaLabel">LUMINA RUINS <span>· AREA 01</span></div>
               <div class="base-map-chip">복구 데이터 <strong id="baseTaskCount">${completed}/${baseObjectives.length}</strong> · 전력 차단 <strong>${state.poweredDown.length}/2</strong></div>
             </div>
             <div class="base-interaction-prompt" id="baseInteractionPrompt">기지 안을 탐험해 보세요.<small>주변 시설에 가까이 가면 상호작용할 수 있습니다.</small></div><div class="base-progress" id="baseProgress" hidden><div class="base-progress-title" id="baseProgressTitle">작업 중</div><div class="base-progress-track"><div class="base-progress-fill" id="baseProgressFill"></div></div></div>
@@ -652,7 +652,7 @@
         <div class="area-grid">${areas.map(a => {
           const unlocked = state.unlockedAreas.includes(a.id);
           const canOpen = level() >= a.level && state.crystals >= a.cost;
-          return `<article class="area-card ${unlocked ? '' : 'locked'}"><div class="area-art">${a.icon}</div><div class="card-top"><span class="pill ${unlocked ? 'easy' : ''}">${unlocked ? '탐험 가능' : '미개방 지역'}</span><span class="helper">AREA 0${areas.indexOf(a)+1}</span></div><h3>${escapeHtml(a.name)}</h3><p>${escapeHtml(a.desc)}</p><div class="card-bottom"><span class="card-reward">${unlocked ? '탐험 구역 개방' : `⚡ ${a.cost} · LV.${a.level}`}</span><button class="btn small-btn ${unlocked ? 'done' : 'btn-primary'}" data-area="${a.id}" ${unlocked || !canOpen ? 'disabled' : ''}>${unlocked ? '개방 완료' : '지역 개방'}</button></div></article>`;
+          return `<article class="area-card ${unlocked ? '' : 'locked'}"><div class="area-art">${a.icon}</div><div class="card-top"><span class="pill ${unlocked ? 'easy' : ''}">${unlocked ? '탐험 가능' : '미개방 지역'}</span><span class="helper">AREA 0${areas.indexOf(a)+1}</span></div><h3>${escapeHtml(a.name)}</h3><p>${escapeHtml(a.desc)}</p><div class="card-bottom"><span class="card-reward">${unlocked ? '탐험 구역 개방' : `⚡ ${a.cost} · LV.${a.level}`}</span><button class="btn small-btn ${unlocked ? 'done' : 'btn-primary'}" data-${unlocked ? 'enter-area' : 'area'}="${a.id}" ${!unlocked && !canOpen ? 'disabled' : ''}>${unlocked ? '탐험하기' : '지역 개방'}</button></div></article>`;
         }).join('')}</div>`;
     }
 
@@ -703,8 +703,9 @@
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
       ctx.imageSmoothingEnabled = false;
-      baseGame = { canvas, ctx, raf: 0, lastTime: 0, keydown: null, keyup: null, pointerup: null, scene: 'outside', outsideReturn: null, currentBuildingId: null };
+      baseGame = { canvas, ctx, raf: 0, lastTime: 0, keydown: null, keyup: null, pointerup: null, scene: 'outside', outsideReturn: null, currentBuildingId: null, cameraX:480, cameraY:270 };
       baseInput.up = baseInput.down = baseInput.left = baseInput.right = false;
+      baseGame.cameraX=480;baseGame.cameraY=270;
 
       baseGame.keydown = event => {
         if (currentPage !== 'base') return;
@@ -785,8 +786,26 @@
       return inside || minEdge<radius;
     }
 
+    function regionInfo() {
+      const id = baseGame?.scene?.startsWith('region:') ? baseGame.scene.split(':')[1] : null;
+      return id ? ({ desert:{width:1440,height:900}, forest:{width:1360,height:860}, highland:{width:1500,height:920} }[id] || null) : null;
+    }
+
+    function regionObstacles() {
+      const id = baseGame?.scene?.startsWith('region:') ? baseGame.scene.split(':')[1] : null;
+      if(id==='desert') return [{x:330,y:190,w:150,h:100},{x:720,y:430,w:190,h:115},{x:1080,y:210,w:135,h:155},{x:470,y:680,w:210,h:90}];
+      if(id==='forest') return [{x:260,y:160,w:125,h:180},{x:570,y:340,w:190,h:130},{x:930,y:140,w:155,h:190},{x:1080,y:590,w:170,h:120}];
+      if(id==='highland') return [{x:300,y:230,w:190,h:120},{x:690,y:150,w:150,h:180},{x:960,y:480,w:230,h:135},{x:420,y:680,w:180,h:100}];
+      return [];
+    }
+
     function baseCanStand(x, y) {
       const radius = 12;
+      const region = regionInfo();
+      if(region) {
+        if(x < 30+radius || x > region.width-30-radius || y < 30+radius || y > region.height-30-radius) return false;
+        return !regionObstacles().some(r=>x+radius>r.x && x-radius<r.x+r.w && y+radius>r.y && y-radius<r.y+r.h);
+      }
       if (baseGame && baseGame.scene !== 'outside') return x > 35 && x < 925 && y > 35 && y < 505;
       if (x < 25 + radius || x > 935 - radius || y < 25 + radius || y > 515 - radius) return false;
       if (baseObstacles().some(r => x + radius > r.x && x - radius < r.x + r.w && y + radius > r.y && y - radius < r.y + r.h)) return false;
@@ -837,6 +856,7 @@
       basePlayer.x = 480;
       basePlayer.y = 420;
       basePlayer.direction = 'up';
+      baseGame.cameraX=480;baseGame.cameraY=270;
       showToast(`${target.title} 내부에 진입했습니다.`);
     }
 
@@ -858,11 +878,18 @@
       basePlayer.direction = 'down';
       baseGame.currentBuildingId = null;
       baseGame.outsideReturn = null;
+      baseGame.cameraX=480;baseGame.cameraY=270;
       showToast('들어왔던 건물 입구로 돌아왔습니다.');
     }
 
     function nearestBaseInteractable() {
       const scene = baseGame?.scene || 'outside';
+      if(scene.startsWith('region:')) {
+        const areaId=scene.split(':')[1];
+        const exits={desert:{x:92,y:450},forest:{x:92,y:430},highland:{x:92,y:470}};
+        const p=exits[areaId]||{x:92,y:450};
+        return Math.hypot(basePlayer.x-p.x,basePlayer.y-p.y)<78 ? {id:'return-region',type:'region-exit',x:p.x,y:p.y,title:'지역 이동 관문',subtitle:'황폐한 평원으로 돌아가기'} : null;
+      }
       let entries = [];
       if (scene === 'outside') {
         entries = [
@@ -889,6 +916,7 @@
       const target = nearestBaseInteractable();
       if (!target) return showToast('목표 지점 가까이 이동해 주세요.');
       if (target.type === 'briefing') { showToast('작전 터미널을 열었습니다. 복구 작전 목록을 확인하세요.'); setPage('missions'); return; }
+      if(target.type==='region-exit'){ enterArea('plain'); return; }
       if (target.type === 'enter') { enterBuildingAt(target); return; }
       if (target.type === 'exit') { leaveBuilding(); return; }
       if (target.type === 'build') {
@@ -1268,6 +1296,8 @@
     }
 
     function updateBaseHud() {
+      const areaLabel=document.getElementById('baseAreaLabel');
+      if(areaLabel){const id=baseGame?.scene?.startsWith('region:')?baseGame.scene.split(':')[1]:'plain';const labels={plain:'LUMINA RUINS · AREA 01',desert:'SOLAR DESERT · AREA 02',forest:'LIVING FOREST · AREA 03',highland:'WIND HIGHLANDS · AREA 04'};areaLabel.textContent=labels[id]||'LUMINA RUINS · AREA 01';}
       const count = state.baseTasks.length;
       const countNode = document.getElementById('baseTaskCount');
       const textNode = document.getElementById('baseTaskProgressText');
@@ -1307,7 +1337,12 @@
       updateBaseAction(dt);
       if (!baseGame) return;
       updateBasePlayer(dt);
-      if (baseGame.scene === 'outside') drawBaseWorld(baseGame.ctx, timestamp); else drawInteriorWorld(baseGame.ctx, timestamp);
+      const region=regionInfo();
+      const targetX=region?Math.max(480,Math.min(region.width-480,basePlayer.x)):480;
+      const targetY=region?Math.max(270,Math.min(region.height-270,basePlayer.y)):270;
+      baseGame.cameraX+=(targetX-baseGame.cameraX)*Math.min(1,dt*5);
+      baseGame.cameraY+=(targetY-baseGame.cameraY)*Math.min(1,dt*5);
+      if (baseGame.scene === 'outside') drawBaseWorld(baseGame.ctx, timestamp); else if(baseGame.scene.startsWith('region:')) drawRegionWorld(baseGame.ctx,timestamp); else drawInteriorWorld(baseGame.ctx, timestamp);
       updateBasePrompt();
       baseGame.raf = requestAnimationFrame(baseGameLoop);
     }
@@ -1337,21 +1372,19 @@
       const sn = Math.abs(Math.sin(BASE_CAMERA_ANGLE));
       return Math.min(960 / (960 * c + 540 * sn), 540 / (960 * sn + 540 * c));
     }
-    function applyBaseCamera(ctx) {
-      const scale = baseCameraScale();
-      ctx.translate(480, 270);
-      ctx.rotate(BASE_CAMERA_ANGLE);
-      ctx.scale(scale, scale);
-      ctx.translate(-480, -270);
+    function cameraPosition() {
+      const size=regionInfo();
+      const maxX=size?size.width-480:480, maxY=size?size.height-270:270;
+      return {x:Math.max(480,Math.min(maxX,baseGame?.cameraX??480)),y:Math.max(270,Math.min(maxY,baseGame?.cameraY??270))};
     }
-    function baseWorldToScreen(x, y) {
-      const scale = baseCameraScale();
-      const dx = x - 480, dy = y - 270;
-      const c = Math.cos(BASE_CAMERA_ANGLE), sn = Math.sin(BASE_CAMERA_ANGLE);
-      return {
-        x: 480 + scale * (c * dx - sn * dy),
-        y: 270 + scale * (sn * dx + c * dy)
-      };
+    function applyBaseCamera(ctx) {
+      const scale=baseCameraScale(),cam=cameraPosition();
+      ctx.translate(480,270);ctx.rotate(BASE_CAMERA_ANGLE);ctx.scale(scale,scale);ctx.translate(-cam.x,-cam.y);
+    }
+    function baseWorldToScreen(x,y) {
+      const scale=baseCameraScale(),cam=cameraPosition();
+      const dx=x-cam.x,dy=y-cam.y,c=Math.cos(BASE_CAMERA_ANGLE),sn=Math.sin(BASE_CAMERA_ANGLE);
+      return {x:480+scale*(c*dx-sn*dy),y:270+scale*(sn*dx+c*dy)};
     }
 
     function drawBaseWorld(ctx, timestamp) {
@@ -1421,6 +1454,36 @@
       // Objective labels are drawn once by drawBaseObjective; avoid a duplicate overlay label.
       ctx.fillStyle='rgba(5,10,13,.13)';ctx.fillRect(0,0,w,h);
       const vignette=ctx.createRadialGradient(w/2,h/2,120,w/2,h/2,590);vignette.addColorStop(0,'rgba(0,0,0,0)');vignette.addColorStop(1,'rgba(0,0,0,.34)');ctx.fillStyle=vignette;ctx.fillRect(0,0,w,h);
+      ctx.restore();
+    }
+
+    function drawRegionWorld(ctx,timestamp) {
+      const id=baseGame.scene.split(':')[1], info=regionInfo();
+      const w=info.width,h=info.height;
+      ctx.clearRect(0,0,960,540);ctx.fillStyle='#172322';ctx.fillRect(0,0,960,540);
+      ctx.save();applyBaseCamera(ctx);
+      const palettes={desert:{ground:'#b69a63',dark:'#806b48',path:'#d2b77d',accent:'#e2cb91',title:'SOLAR DESERT'},forest:{ground:'#344b37',dark:'#23382b',path:'#78845a',accent:'#a4bd75',title:'LIVING FOREST'},highland:{ground:'#59635d',dark:'#343f3d',path:'#9a9b85',accent:'#c5c4a1',title:'WIND HIGHLANDS'}};
+      const p=palettes[id]||palettes.desert;
+      ctx.fillStyle=p.ground;ctx.fillRect(0,0,w,h);
+      for(let y=24;y<h;y+=38) for(let x=24;x<w;x+=38){const n=(x*7+y*11)%13;ctx.fillStyle=id==='desert'?(n<4?'rgba(83,61,36,.16)':'rgba(241,220,165,.10)'):id==='forest'?(n<4?'rgba(13,35,19,.25)':'rgba(154,184,111,.09)'):(n<4?'rgba(20,29,29,.22)':'rgba(222,224,205,.08)');ctx.fillRect(x+(n%5),y+(n%4),8+n%9,4+n%4);}
+      ctx.strokeStyle=p.dark;ctx.lineWidth=76;ctx.lineCap='square';ctx.beginPath();ctx.moveTo(70,450);ctx.lineTo(360,450);ctx.lineTo(650,300);ctx.lineTo(w-90,300);ctx.stroke();
+      ctx.strokeStyle=p.path;ctx.lineWidth=58;ctx.beginPath();ctx.moveTo(70,450);ctx.lineTo(360,450);ctx.lineTo(650,300);ctx.lineTo(w-90,300);ctx.stroke();
+      // Distant terrain bands and area-specific landmarks.
+      if(id==='desert'){
+        for(let i=0;i<7;i++){const x=170+i*190;ctx.fillStyle='rgba(91,68,40,.22)';ctx.beginPath();ctx.ellipse(x,120+(i%2)*75,120,30,-.12,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d4b77b';ctx.fillRect(x-30,115+(i%2)*75,60,8);}
+        for(let i=0;i<9;i++){const x=180+i*145,y=610+(i%3)*55;ctx.fillStyle='#6f6044';ctx.fillRect(x,y,30,18);ctx.fillStyle='#c5a56b';ctx.fillRect(x+4,y-5,22,7);}
+      } else if(id==='forest'){
+        for(let i=0;i<28;i++){const x=90+(i*173)% (w-160),y=90+(i*97)%(h-170);if(regionObstacles().some(o=>x>o.x-35&&x<o.x+o.w+35&&y>o.y-35&&y<o.y+o.h+35))continue;ctx.fillStyle='rgba(7,19,12,.28)';ctx.beginPath();ctx.ellipse(x+7,y+22,32,13,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=i%3?'#31533a':'#466746';ctx.fillRect(x-7,y-12,14,42);ctx.fillStyle=i%2?'#527b49':'#688d55';ctx.beginPath();ctx.arc(x,y-24,29,0,Math.PI*2);ctx.fill();ctx.fillStyle='rgba(184,207,125,.22)';ctx.fillRect(x-14,y-40,12,8);}
+      } else {
+        for(let i=0;i<9;i++){const x=140+i*155,y=110+(i%3)*210;ctx.fillStyle='rgba(20,29,29,.28)';ctx.beginPath();ctx.moveTo(x-70,y+50);ctx.lineTo(x,y-65);ctx.lineTo(x+80,y+50);ctx.closePath();ctx.fill();ctx.fillStyle='#78837a';ctx.beginPath();ctx.moveTo(x-60,y+38);ctx.lineTo(x,y-55);ctx.lineTo(x+68,y+38);ctx.closePath();ctx.fill();}
+        ctx.strokeStyle='#293a36';ctx.lineWidth=5;for(let i=0;i<6;i++){const x=260+i*205;ctx.beginPath();ctx.moveTo(x,160);ctx.lineTo(x,235);ctx.stroke();ctx.fillStyle='#b8c3a1';ctx.fillRect(x-4,156,8,8);}
+      }
+      // Obstacle silhouettes also serve as clear visual boundaries.
+      regionObstacles().forEach((o,i)=>{ctx.fillStyle=id==='forest'?'#263d2c':id==='desert'?'#8c7651':'#424e4a';ctx.fillRect(o.x,o.y,o.w,o.h);ctx.fillStyle='rgba(10,15,12,.25)';ctx.fillRect(o.x+8,o.y+o.h-12,o.w-16,12);ctx.fillStyle=p.accent;ctx.globalAlpha=.45;ctx.fillRect(o.x+12,o.y+12,Math.max(12,o.w*.25),5);ctx.globalAlpha=1;});
+      // Landmark and return gate.
+      const gate={x:92,y:id==='forest'?430:id==='highland'?470:450};ctx.fillStyle='#263b32';ctx.fillRect(gate.x-24,gate.y-45,48,52);ctx.strokeStyle='#d8c88d';ctx.lineWidth=4;ctx.strokeRect(gate.x-20,gate.y-41,40,44);ctx.fillStyle='#e7d99b';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText('RETURN',gate.x,gate.y-55);
+      ctx.fillStyle='rgba(10,20,15,.62)';ctx.fillRect(w/2-115,28,230,34);ctx.fillStyle='#f0f2dd';ctx.font='bold 16px sans-serif';ctx.fillText(p.title,w/2,50);
+      drawExplorer(ctx,basePlayer.x,basePlayer.y,basePlayer.direction,basePlayer.walkFrame);
       ctx.restore();
     }
 
@@ -1836,7 +1899,7 @@
       if (target) {
         prompt.innerHTML = `${escapeHtml(target.title)} <small>${escapeHtml(target.subtitle)} · E 키 또는 조사 버튼</small>`;
       } else {
-        prompt.innerHTML = baseGame?.scene !== 'outside' ? '실내 시설을 조사하세요. <small>출구 표시로 이동하면 도시로 돌아갑니다.</small>' : pendingBuildId ? '표시된 건설 구역으로 이동하세요. <small>구역 앞에서 E 키를 누르면 해당 위치에 건물이 설치됩니다.</small>' : '기지를 자유롭게 탐험하세요. <small>조명과 조사 시설 가까이 이동하면 상호작용할 수 있습니다.</small>';
+        prompt.innerHTML = baseGame?.scene?.startsWith('region:') ? '새로운 지역을 탐험하세요. <small>RETURN 관문으로 이동하면 황폐한 평원으로 돌아갑니다.</small>' : baseGame?.scene !== 'outside' ? '실내 시설을 조사하세요. <small>출구 표시로 이동하면 도시로 돌아갑니다.</small>' : pendingBuildId ? '표시된 건설 구역으로 이동하세요. <small>구역 앞에서 E 키를 누르면 해당 위치에 건물이 설치됩니다.</small>' : '기지를 자유롭게 탐험하세요. <small>조명과 조사 시설 가까이 이동하면 상호작용할 수 있습니다.</small>';
       }
     }
 
@@ -1885,6 +1948,26 @@
       renderPage();
     }
 
+    function enterArea(id) {
+      if(!baseGame) { setPage('base'); setTimeout(()=>enterArea(id),80); return; }
+      if(!state.unlockedAreas.includes(id)) return showToast('아직 개방하지 않은 지역입니다.');
+      baseInput.up=baseInput.down=baseInput.left=baseInput.right=false;
+      if(id==='plain') {
+        baseGame.scene='outside'; baseGame.currentBuildingId=null; baseGame.outsideReturn=null;
+        basePlayer.x=770; basePlayer.y=270; basePlayer.direction='left';
+        showToast('황폐한 평원으로 이동했습니다.');
+      } else {
+        baseGame.scene=`region:${id}`; baseGame.currentBuildingId=null; baseGame.outsideReturn=null;
+        basePlayer.x=170; basePlayer.y=450; basePlayer.direction='right';
+        const names={desert:'태양의 사막',forest:'생명의 숲',highland:'바람의 고원'};
+        showToast(`${names[id]||'새 지역'}에 도착했습니다.`);
+      }
+      const size=regionInfo();
+      baseGame.cameraX=size?Math.min(Math.max(basePlayer.x,480),size.width-480):480;
+      baseGame.cameraY=size?Math.min(Math.max(basePlayer.y,270),size.height-270):270;
+      updateBaseHud();
+    }
+
     function unlockArea(id) {
       const area = areas.find(a => a.id === id);
       if (!area || state.unlockedAreas.includes(id)) return;
@@ -1918,6 +2001,8 @@
       if (cancelBuild) { pendingBuildId = null; return renderPage(); }
       const areaButton = event.target.closest('[data-area]');
       if (areaButton) return unlockArea(areaButton.dataset.area);
+      const enterAreaButton=event.target.closest('[data-enter-area]');
+      if(enterAreaButton) { setPage('base'); setTimeout(()=>enterArea(enterAreaButton.dataset.enterArea),100); return; }
       const resetButton = event.target.closest('[data-reset-progress]');
       if (resetButton) return resetTestProgress();
     });
