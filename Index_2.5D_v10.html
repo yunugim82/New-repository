@@ -421,7 +421,7 @@
     let currentPage = 'home';
 
     function defaultState() {
-      return { xp: 0, crystals: 30, builtBuildings: ['command'], unlockedAreas: ['plain'], baseTasks: [], baseBonusClaimed: false, poweredDown: [], logs: [] };
+      return { xp: 0, crystals: 30, energySourceVersion: 2, builtBuildings: ['command'], unlockedAreas: ['plain'], baseTasks: [], baseBonusClaimed: false, poweredDown: [], logs: [] };
     }
 
     function loadState() {
@@ -429,7 +429,7 @@
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
         if (!saved || typeof saved !== 'object') return defaultState();
         const base = defaultState();
-        return {
+        const restored = {
           ...base,
           xp: Number.isFinite(saved.xp) && saved.xp >= 0 ? saved.xp : base.xp,
           crystals: Number.isFinite(saved.crystals) && saved.crystals >= 0 ? saved.crystals : base.crystals,
@@ -440,6 +440,27 @@
           poweredDown: Array.isArray(saved.poweredDown) ? [...new Set(saved.poweredDown.filter(id => ['lamp-east','lamp-west'].includes(id)))] : [],
           logs: Array.isArray(saved.logs) ? saved.logs.slice(0, 30) : []
         };
+
+        // 이전 버전의 현실 활동 보상은 게임 진행 기록으로부터 계산한 잔액으로 교체합니다.
+        if (saved.energySourceVersion !== 2) {
+          const earnedFromExploration = restored.baseTasks.reduce((sum, id) => {
+            const objective = baseObjectives.find(item => item.id === id);
+            return sum + (objective ? objective.crystals : 0);
+          }, 0);
+          const earnedFromPowerTasks = restored.poweredDown.length * 4;
+          const completionBonus = restored.baseBonusClaimed ? 15 : 0;
+          const spentOnBuildings = restored.builtBuildings.reduce((sum, id) => {
+            const building = buildings.find(item => item.id === id);
+            return sum + (building ? building.cost : 0);
+          }, 0);
+          const spentOnAreas = restored.unlockedAreas.reduce((sum, id) => {
+            const area = areas.find(item => item.id === id);
+            return sum + (area ? area.cost : 0);
+          }, 0);
+          restored.crystals = Math.max(0, 30 + earnedFromExploration + earnedFromPowerTasks + completionBonus - spentOnBuildings - spentOnAreas);
+          restored.energySourceVersion = 2;
+        }
+        return restored;
       } catch (error) {
         return defaultState();
       }
