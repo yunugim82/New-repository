@@ -316,7 +316,7 @@
         <div class="nav-label">COMMAND CENTER</div>
         <nav class="nav" id="sideNav">
           <button class="nav-btn active" data-page="home"><span class="nav-icon">⌂</span>기지</button>
-          <button class="nav-btn" data-page="missions"><span class="nav-icon">▤</span>미션</button>
+          <button class="nav-btn" data-page="missions"><span class="nav-icon">▤</span>작전</button>
           <button class="nav-btn" data-page="base"><span class="nav-icon">⌂</span>기지 탐험</button>
           <button class="nav-btn" data-page="explore"><span class="nav-icon">◎</span>탐험</button>
           <button class="nav-btn" data-page="lab"><span class="nav-icon">✧</span>AI 연구소</button>
@@ -327,7 +327,7 @@
         <div class="commander-card">
           <div class="commander-row"><div class="avatar">🧑‍🚀</div><div><div class="commander-name">탐험대장</div><div class="commander-rank" id="sideLevel">LV. 1 · 신입 탐험대원</div></div></div>
         </div>
-        <div class="footer-note">ENERGY FRONTIER<br>현실의 작은 실천으로 행성을 복구하세요.</div>
+        <div class="footer-note">ENERGY FRONTIER<br>게임 속 탐험과 복구 활동으로 행성을 되살리세요.</div>
       </div>
     </aside>
 
@@ -345,7 +345,7 @@
 
     <nav class="mobile-nav" id="mobileNav">
       <button class="nav-btn active" data-page="home"><span class="nav-icon">⌂</span>기지</button>
-      <button class="nav-btn" data-page="missions"><span class="nav-icon">▤</span>미션</button>
+      <button class="nav-btn" data-page="missions"><span class="nav-icon">▤</span>작전</button>
       <button class="nav-btn" data-page="base"><span class="nav-icon">▦</span>기지</button>
       <button class="nav-btn" data-page="explore"><span class="nav-icon">◎</span>탐험</button>
       <button class="nav-btn" data-page="lab"><span class="nav-icon">✧</span>AI</button>
@@ -358,19 +358,7 @@
     'use strict';
 
     const STORAGE_KEY = 'energyFrontierSave_v1';
-    const missions = [
-      { id: 'light-check', icon: '💡', category: '조명 절약', title: '불필요한 조명 확인하기', desc: '내가 관리하는 공간에서 사용하지 않는 조명이 있는지 살펴보고, 안전하게 끌 수 있는 조명을 정리해 보세요.', difficulty: '일반', xp: 10, crystals: 5 },
-      { id: 'monitor-sleep', icon: '🖥️', category: '전자기기', title: '모니터 절전 설정 확인', desc: '개인 컴퓨터의 화면 자동 끄기 또는 절전 설정을 확인해 보세요.', difficulty: '고급', xp: 25, crystals: 10 },
-      { id: 'daylight', icon: '☀️', category: '생활 습관', title: '자연광 활용하기', desc: '자연광만으로 충분히 밝은 시간과 장소가 있는지 관찰해 보세요.', difficulty: '일반', xp: 10, crystals: 5 },
-      { id: 'standby', icon: '🔌', category: '전자기기', title: '대기전력 알아보기', desc: '집에서 대기전력이 발생할 수 있는 기기를 찾아보고, 안전한 절전 방법을 알아보세요.', difficulty: '고급', xp: 25, crystals: 10 },
-      { id: 'classroom', icon: '🏫', category: '관찰 미션', title: '교실 에너지 사용 관찰', desc: '수업이나 쉬는 시간에 교실의 조명과 전자기기 사용 모습을 관찰하고 개선점을 기록해 보세요.', difficulty: '도전', xp: 50, crystals: 20 },
-      { id: 'weekly-plan', icon: '📋', category: '생활 습관', title: '나만의 절약 계획 세우기', desc: '앞으로 일주일 동안 실천할 수 있는 안전한 에너지 절약 행동 세 가지를 정리해 보세요.', difficulty: '도전', xp: 50, crystals: 20 },
-      { id: 'charger', icon: '🔋', category: '전자기기', title: '충전 완료 기기 확인', desc: '충전이 끝난 기기가 있는지 확인하고 안전하게 충전 상태를 정리해 보세요.', difficulty: '일반', xp: 12, crystals: 6 },
-      { id: 'standby-log', icon: '📟', category: '관찰 미션', title: '대기전력 의심 기기 기록', desc: '전원을 끈 뒤에도 표시등이 켜져 있는 기기를 관찰하고 기록해 보세요.', difficulty: '고급', xp: 22, crystals: 9 },
-      { id: 'sunlight-check', icon: '🪟', category: '생활 습관', title: '창가 자연광 관찰', desc: '자연광을 활용할 수 있는 시간과 공간을 찾아 기록해 보세요.', difficulty: '일반', xp: 12, crystals: 6 },
-      { id: 'cooling', icon: '🌡️', category: '냉난방', title: '냉난방 설정 점검', desc: '냉난방 기기의 권장 설정과 문·창문 상태를 확인해 보세요.', difficulty: '고급', xp: 22, crystals: 9 },
-      { id: 'energy-label', icon: '🏷️', category: '에너지 정보', title: '에너지소비효율등급 알아보기', desc: '가전제품의 에너지소비효율등급 표시가 무엇을 의미하는지 알아보세요.', difficulty: '도전', xp: 35, crystals: 14 }
-    ];
+    // 에너지 보상은 기지 탐험 미션과 게임 내 전력 복구 활동에서만 획득합니다.
 
     const buildings = [
       { id: 'command', icon: '🏠', name: '탐험대 본부', desc: '루미나 행성 복구 작전의 중심 시설입니다.', cost: 0, requiredLevel: 1 },
@@ -433,7 +421,7 @@
     let currentPage = 'home';
 
     function defaultState() {
-      return { xp: 0, crystals: 30, completedMissions: [], builtBuildings: ['command'], unlockedAreas: ['plain'], baseTasks: [], baseBonusClaimed: false, poweredDown: [], logs: [] };
+      return { xp: 0, crystals: 30, builtBuildings: ['command'], unlockedAreas: ['plain'], baseTasks: [], baseBonusClaimed: false, poweredDown: [], logs: [] };
     }
 
     function loadState() {
@@ -445,7 +433,6 @@
           ...base,
           xp: Number.isFinite(saved.xp) && saved.xp >= 0 ? saved.xp : base.xp,
           crystals: Number.isFinite(saved.crystals) && saved.crystals >= 0 ? saved.crystals : base.crystals,
-          completedMissions: Array.isArray(saved.completedMissions) ? saved.completedMissions.filter(id => missions.some(m => m.id === id)) : [],
           builtBuildings: Array.isArray(saved.builtBuildings) ? [...new Set(['command', ...saved.builtBuildings.filter(id => buildings.some(b => b.id === id))])] : base.builtBuildings,
           unlockedAreas: Array.isArray(saved.unlockedAreas) ? [...new Set(['plain', ...saved.unlockedAreas.filter(id => areas.some(a => a.id === id))])] : base.unlockedAreas,
           baseTasks: Array.isArray(saved.baseTasks) ? [...new Set(saved.baseTasks.filter(id => baseObjectives.some(o => o.id === id)))] : base.baseTasks,
@@ -491,7 +478,7 @@
     function setPage(page) {
       currentPage = page;
       document.querySelectorAll('[data-page]').forEach(button => button.classList.toggle('active', button.dataset.page === page));
-      const titles = { home: '기지 상황실', missions: '미션 관리', base: '기지 탐험', explore: '행성 탐험', lab: 'AI 에너지 연구소', records: '활동 기록' };
+      const titles = { home: '기지 상황실', missions: '복구 작전', base: '기지 탐험', explore: '행성 탐험', lab: 'AI 에너지 연구소', records: '활동 기록' };
       document.getElementById('pageTitle').textContent = titles[page] || '에너지 탐험대';
       renderPage();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -507,9 +494,9 @@
     }
 
     function renderHome() {
-      const completed = state.completedMissions.length;
+      const completed = state.baseTasks.length;
       const built = state.builtBuildings.length;
-      const todayMissions = missions.filter(m => !state.completedMissions.includes(m.id)).slice(0, 3);
+      const todayMissions = baseObjectives.filter(m => !state.baseTasks.includes(m.id)).slice(0, 3);
       return `
         <div class="grid home-grid">
           <div class="grid">
@@ -517,19 +504,19 @@
               <div class="hero-copy">
                 <span class="tag">✦ OPERATION LUMINA · AREA 01</span>
                 <h2>작은 실천으로<br>행성을 다시 깨우세요.</h2>
-                <p>현실에서 에너지를 절약하고, 루미나 행성에 새로운 생명을 불어넣으세요. 탐험대의 첫 번째 작전이 시작됩니다.</p>
+                <p>루미나 행성을 탐험하고 시설을 복구해 새로운 생명을 불어넣으세요. 탐험대의 첫 번째 작전이 시작됩니다.</p>
                 <div class="hero-actions">
-                  <button class="btn btn-primary" data-go="missions">오늘의 미션 확인</button>
+                  <button class="btn btn-primary" data-go="missions">복구 작업 확인</button>
                   <button class="btn btn-secondary" data-go="base">기지 둘러보기</button>
                 </div>
               </div>
               <div class="planet-scene" aria-hidden="true"><div class="sun"></div><div class="hill hill-back"></div><div class="hill hill-front"></div><div class="pixel-building"></div><div class="solar"></div><div class="windmill"></div></div>
             </section>
             <section class="panel panel-pad">
-              <div class="panel-head"><div><div class="panel-title">탐험대 성장 현황</div><div class="panel-note">미션을 완료하고 탐험대의 레벨을 올리세요.</div></div><span class="tag">LV. ${level()}</span></div>
+              <div class="panel-head"><div><div class="panel-title">탐험대 성장 현황</div><div class="panel-note">기지 탐험과 복구 작업으로 탐험대의 레벨을 올리세요.</div></div><span class="tag">LV. ${level()}</span></div>
               <div class="section-grid">
                 <div class="mini-stat"><div class="mini-stat-label">총 경험치</div><div class="mini-stat-value">${state.xp} <small style="font-size:11px;color:var(--muted)">XP</small></div><div class="mini-stat-foot">다음 레벨까지 ${xpRemaining()} XP</div></div>
-                <div class="mini-stat"><div class="mini-stat-label">완료한 미션</div><div class="mini-stat-value">${completed}<small style="font-size:11px;color:var(--muted)"> / ${missions.length}</small></div><div class="mini-stat-foot">탐험 기록이 쌓이고 있어요.</div></div>
+                <div class="mini-stat"><div class="mini-stat-label">완료한 미션</div><div class="mini-stat-value">${completed}<small style="font-size:11px;color:var(--muted)"> / ${baseObjectives.length}</small></div><div class="mini-stat-foot">탐험 기록이 쌓이고 있어요.</div></div>
                 <div class="mini-stat"><div class="mini-stat-label">건설 시설</div><div class="mini-stat-value">${built}<small style="font-size:11px;color:var(--muted)"> 개</small></div><div class="mini-stat-foot">기지를 발전시켜 보세요.</div></div>
               </div>
               <div class="progress-wrap"><div class="progress-label"><span>다음 레벨 진행도</span><span>${xpInLevel()} / 100 XP</span></div><div class="progress"><div class="progress-fill" style="width:${xpInLevel()}%"></div></div></div>
@@ -537,8 +524,8 @@
           </div>
           <div class="grid">
             <section class="panel panel-pad">
-              <div class="panel-head"><div><div class="panel-title">오늘의 작전</div><div class="panel-note">실천할 수 있는 미션을 선택하세요.</div></div><button class="text-btn" data-go="missions">전체 보기 →</button></div>
-              <div class="mission-list">${todayMissions.length ? todayMissions.map(m => `<div class="mission-row"><div class="mission-symbol">${m.icon}</div><div class="mission-info"><div class="mission-name">${escapeHtml(m.title)}</div><div class="mission-desc">${escapeHtml(m.category)}</div></div><div class="reward">+${m.xp} XP</div></div>`).join('') : '<div class="empty">모든 기본 미션을 완료했어요!<br>다음 단계의 콘텐츠를 준비해 보세요.</div>'}</div>
+              <div class="panel-head"><div><div class="panel-title">기지 복구 작전</div><div class="panel-note">게임 속에서 수행할 복구 작업입니다.</div></div><button class="text-btn" data-go="missions">전체 보기 →</button></div>
+              <div class="mission-list">${todayMissions.length ? todayMissions.map(m => `<div class="mission-row"><div class="mission-symbol">${m.icon}</div><div class="mission-info"><div class="mission-name">${escapeHtml(m.title)}</div><div class="mission-desc">${escapeHtml(m.desc)}</div></div><div class="reward">+${m.crystals} 결정</div></div>`).join('') : '<div class="empty">기지의 모든 복구 작업을 완료했어요!</div>'}</div>
             </section>
             <section class="panel panel-pad">
               <div class="panel-head"><div><div class="panel-title">기지 복구 현황</div><div class="panel-note">행성의 시설을 하나씩 복구하세요.</div></div></div>
@@ -557,17 +544,21 @@
     function difficultyClass(value) { return value === '일반' ? 'easy' : value === '고급' ? 'medium' : 'hard'; }
 
     function renderMissions() {
-      return `<div class="page-intro"><h2>오늘의 에너지 작전</h2><p>현실에서 안전하게 실천할 수 있는 행동을 선택하세요. 완료한 미션은 경험치와 에너지 결정을 제공합니다.</p></div>
+      const completed = state.baseTasks.length;
+      const remaining = baseObjectives.filter(o => !state.baseTasks.includes(o.id));
+      return `<div class="page-intro"><h2>기지 복구 작전</h2><p>기지와 건물 내부를 직접 탐험하며 장치를 조사하고 복구하세요. 미션을 완료하면 경험치와 에너지 결정을 얻을 수 있습니다.</p></div>
         <div class="section-grid" style="margin-bottom:17px">
-          <div class="mini-stat"><div class="mini-stat-label">전체 미션</div><div class="mini-stat-value">${missions.length}</div><div class="mini-stat-foot">준비된 작전</div></div>
-          <div class="mini-stat"><div class="mini-stat-label">완료</div><div class="mini-stat-value">${state.completedMissions.length}</div><div class="mini-stat-foot">성공적으로 마친 작전</div></div>
-          <div class="mini-stat"><div class="mini-stat-label">남은 미션</div><div class="mini-stat-value">${missions.length - state.completedMissions.length}</div><div class="mini-stat-foot">새로운 실천 기회</div></div>
+          <div class="mini-stat"><div class="mini-stat-label">전체 작업</div><div class="mini-stat-value">${baseObjectives.length}</div><div class="mini-stat-foot">기지에 배치된 복구 작업</div></div>
+          <div class="mini-stat"><div class="mini-stat-label">완료</div><div class="mini-stat-value">${completed}</div><div class="mini-stat-foot">완료한 게임 내 작업</div></div>
+          <div class="mini-stat"><div class="mini-stat-label">남은 작업</div><div class="mini-stat-value">${remaining.length}</div><div class="mini-stat-foot">탐험할 복구 지점</div></div>
         </div>
-        <div style="display:flex;justify-content:flex-end;margin-bottom:12px"><button class="btn btn-secondary" data-reset-progress>↻ 테스트용 진행 초기화</button></div><div class="mission-grid">${missions.map(m => {
-          const done = state.completedMissions.includes(m.id);
-          return `<article class="mission-card"><div class="card-top"><div class="card-icon">${m.icon}</div><span class="pill ${difficultyClass(m.difficulty)}">${m.difficulty}</span></div><h3>${escapeHtml(m.title)}</h3><p>${escapeHtml(m.desc)}</p><div class="card-bottom"><span class="card-reward">✦ ${m.xp} XP &nbsp; ⚡ ${m.crystals}</span><button class="btn small-btn ${done ? 'done' : 'btn-primary'}" data-complete="${m.id}" ${done ? 'disabled' : ''}>${done ? '✓ 완료' : '미션 완료'}</button></div></article>`;
-        }).join('')}</div>
-        <div class="notice" style="margin-top:17px">안전 안내: 다른 사람이 사용하는 기기나 시설을 임의로 끄지 마세요. 전기 설비를 직접 분해하거나 조작하지 말고, 본인이 안전하게 관리할 수 있는 범위에서만 미션을 수행하세요.</div>`;
+        <section class="panel panel-pad"><div class="panel-head"><div><div class="panel-title">탐험 가능한 복구 작업</div><div class="panel-note">목표 지점으로 이동해 상호작용하면 작업을 시작합니다.</div></div><button class="btn btn-primary" data-go="base">기지 탐험하기</button></div>
+          <div class="mission-grid">${baseObjectives.map(o => {
+            const done=state.baseTasks.includes(o.id);
+            const location=o.scene==='outside'?'기지 외부':((buildings.find(b=>b.id===o.scene.split(':')[1])||{}).name||'건물 내부');
+            return `<article class="mission-card"><div class="card-top"><div class="card-icon">${o.icon}</div><span class="pill ${done?'easy':'medium'}">${done?'완료':location}</span></div><h3>${escapeHtml(o.title)}</h3><p>${escapeHtml(o.desc)}</p><div class="card-bottom"><span class="card-reward">✦ ${o.xp} XP &nbsp; ⚡ ${o.crystals} 결정</span><span class="building-status">${done?'✓ 완료':'미조사'}</span></div></article>`;
+          }).join('')}</div></section>
+        <div class="notice" style="margin-top:17px">에너지 결정은 기지 탐험의 복구 작업과 게임 내 전력 차단 활동으로만 획득할 수 있습니다.</div>`;
     }
 
     function renderBase() {
@@ -876,7 +867,7 @@
       if (currentPage !== 'base' || !baseGame || baseGame.action || baseGame.miniGame) return;
       const target = nearestBaseInteractable();
       if (!target) return showToast('목표 지점 가까이 이동해 주세요.');
-      if (target.type === 'briefing') { showToast('작전 터미널을 열었습니다. 오늘의 미션을 확인하세요.'); setPage('missions'); return; }
+      if (target.type === 'briefing') { showToast('작전 터미널을 열었습니다. 복구 작전 목록을 확인하세요.'); setPage('missions'); return; }
       if (target.type === 'enter') { enterBuildingAt(target); return; }
       if (target.type === 'exit') { leaveBuilding(); return; }
       if (target.type === 'build') {
@@ -1691,19 +1682,6 @@
       state.logs = state.logs.slice(0, 30);
     }
 
-    function completeMission(id) {
-      const mission = missions.find(m => m.id === id);
-      if (!mission || state.completedMissions.includes(id)) return;
-      state.completedMissions.push(id);
-      state.xp += mission.xp;
-      state.crystals += mission.crystals;
-      addLog('✅', `미션 완료: ${mission.title} (+${mission.xp} XP, +${mission.crystals} 결정)`);
-      saveState();
-      renderPage();
-      showToast(`미션 완료! +${mission.xp} XP · 에너지 결정 ${mission.crystals}개`);
-    }
-
-
     function relocatePlayerIfBlocked() {
       if (!baseGame || baseGame.scene !== 'outside' || baseCanStand(basePlayer.x, basePlayer.y)) return;
       const origin = { x: basePlayer.x, y: basePlayer.y };
@@ -1722,7 +1700,7 @@
       const building = buildings.find(b => b.id === id);
       if (!building || state.builtBuildings.includes(id)) return;
       if (level() < building.requiredLevel) return showToast(`레벨 ${building.requiredLevel}에 도달해야 건설할 수 있어요.`);
-      if (state.crystals < building.cost) return showToast('에너지 결정이 부족해요. 미션을 완료해 보세요.');
+      if (state.crystals < building.cost) return showToast('에너지 결정이 부족해요. 기지 탐험에서 복구 작업을 완료해 보세요.');
       if (!canBuildAtSite(id)) return showToast('해당 건설 구역이 다른 구조물이나 장애물과 겹칩니다.');
       pendingBuildId = id;
       showToast(`${building.name} 건설 위치가 기지에 표시됩니다.`);
@@ -1730,7 +1708,7 @@
     }
 
     function resetTestProgress() {
-      const ok = window.confirm('테스트 진행 상황을 초기화할까요? 완료 미션, 탐험 진행, 건설 시설, 경험치, 에너지 결정 및 활동 기록이 기본 상태로 돌아갑니다.');
+      const ok = window.confirm('테스트 진행 상황을 초기화할까요? 기지 복구 진행, 건설 시설, 경험치, 에너지 결정 및 활동 기록이 기본 상태로 돌아갑니다.');
       if (!ok) return;
       if (baseGame?.miniGame) closeBaseMiniGame();
       pendingBuildId = null;
@@ -1746,7 +1724,7 @@
       const area = areas.find(a => a.id === id);
       if (!area || state.unlockedAreas.includes(id)) return;
       if (level() < area.level) return showToast(`레벨 ${area.level}에 도달해야 개방할 수 있어요.`);
-      if (state.crystals < area.cost) return showToast('에너지 결정이 부족해요. 미션을 완료해 보세요.');
+      if (state.crystals < area.cost) return showToast('에너지 결정이 부족해요. 기지 탐험에서 복구 작업을 완료해 보세요.');
       state.crystals -= area.cost;
       state.unlockedAreas.push(id);
       addLog('🗺️', `새로운 지역 개방: ${area.name}`);
@@ -1769,8 +1747,6 @@
       if (pageButton) return setPage(pageButton.dataset.page);
       const goButton = event.target.closest('[data-go]');
       if (goButton) return setPage(goButton.dataset.go);
-      const completeButton = event.target.closest('[data-complete]');
-      if (completeButton) return completeMission(completeButton.dataset.complete);
       const buildButton = event.target.closest('[data-build]');
       if (buildButton) return buildStructure(buildButton.dataset.build);
       const cancelBuild = event.target.closest('[data-cancel-build]');
