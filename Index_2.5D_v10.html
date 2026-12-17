@@ -1340,8 +1340,9 @@
       const region=regionInfo();
       const targetX=region?Math.max(480,Math.min(region.width-480,basePlayer.x)):480;
       const targetY=region?Math.max(270,Math.min(region.height-270,basePlayer.y)):270;
-      baseGame.cameraX+=(targetX-baseGame.cameraX)*Math.min(1,dt*5);
-      baseGame.cameraY+=(targetY-baseGame.cameraY)*Math.min(1,dt*5);
+      // 지역 맵에서는 캐릭터를 화면 중앙에 유지하고, 맵 끝에서만 카메라 이동을 멈춘다.
+      if(region){baseGame.cameraX=targetX;baseGame.cameraY=targetY;}
+      else {baseGame.cameraX=480;baseGame.cameraY=270;}
       if (baseGame.scene === 'outside') drawBaseWorld(baseGame.ctx, timestamp); else if(baseGame.scene.startsWith('region:')) drawRegionWorld(baseGame.ctx,timestamp); else drawInteriorWorld(baseGame.ctx, timestamp);
       updateBasePrompt();
       baseGame.raf = requestAnimationFrame(baseGameLoop);
@@ -1958,7 +1959,8 @@
         showToast('황폐한 평원으로 이동했습니다.');
       } else {
         baseGame.scene=`region:${id}`; baseGame.currentBuildingId=null; baseGame.outsideReturn=null;
-        basePlayer.x=480; basePlayer.y=450; basePlayer.direction='right';
+        const regionSize=regionInfo();
+        basePlayer.x=regionSize.width/2; basePlayer.y=regionSize.height/2; basePlayer.direction='right';
         const names={desert:'태양의 사막',forest:'생명의 숲',highland:'바람의 고원'};
         showToast(`${names[id]||'새 지역'}에 도착했습니다.`);
       }
