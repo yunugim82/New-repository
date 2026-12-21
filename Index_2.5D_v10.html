@@ -766,6 +766,9 @@
         { x: 820, y: 355, w: 92, h: 76 }
       ];
     }
+    function outsideExtendedObstacles() {
+      return [{x:1040,y:90,w:150,h:125},{x:1260,y:360,w:190,h:150},{x:1010,y:690,w:170,h:115},{x:520,y:760,w:210,h:105},{x:1390,y:760,w:120,h:150}];
+    }
 
     function pointSegmentDistance(px, py, ax, ay, bx, by) {
       const dx=bx-ax, dy=by-ay, length2=dx*dx+dy*dy;
@@ -813,8 +816,7 @@
       }
       if (baseGame && baseGame.scene !== 'outside') return x > 35 && x < 925 && y > 35 && y < 505;
       if (x < 25 + radius || x > BASE_OUTSIDE_WIDTH-25-radius || y < 25 + radius || y > BASE_OUTSIDE_HEIGHT-25-radius) return false;
-      const outerObstacles=[{x:1040,y:90,w:150,h:125},{x:1260,y:360,w:190,h:150},{x:1010,y:690,w:170,h:115},{x:520,y:760,w:210,h:105},{x:1390,y:760,w:120,h:150}];
-      if ([...baseObstacles(),...outerObstacles].some(r => x + radius > r.x && x - radius < r.x + r.w && y + radius > r.y && y - radius < r.y + r.h)) return false;
+      if ([...baseObstacles(),...outsideExtendedObstacles()].some(r => x + radius > r.x && x - radius < r.x + r.w && y + radius > r.y && y - radius < r.y + r.h)) return false;
       const footprints=Object.entries(buildingSites).filter(([id])=>state.builtBuildings.includes(id)).map(([,site])=>site);
       return !footprints.some(site=>isInsideBuildingFootprint(x,y,site,radius));
     }
@@ -1440,6 +1442,7 @@
       const add=(x,y,draw)=>renderQueue.push({depth:x*0.14+y*0.70,draw});
       const treePositions=[[65,95],[72,235],[75,470],[890,85],[900,300],[890,470],[1110,300],[1320,150],[1480,570],[1110,900],[850,900],[250,850],[70,700]];
       treePositions.forEach(([tx,ty])=>add(tx,ty+27,()=>drawBaseTree(ctx,tx,ty)));
+      outsideExtendedObstacles().forEach((o,i)=>add(o.x+o.w/2,o.y+o.h,()=>{ctx.fillStyle='rgba(8,15,13,.28)';ctx.fillRect(o.x+5,o.y+o.h-9,o.w-10,12);ctx.fillStyle='#394741';ctx.fillRect(o.x,o.y,o.w,o.h);ctx.fillStyle='#59675a';ctx.fillRect(o.x+8,o.y+8,o.w-16,Math.max(12,o.h*.25));ctx.fillStyle='rgba(190,190,150,.35)';ctx.fillRect(o.x+14,o.y+14,Math.max(18,o.w*.22),5);}));
       const exteriorProps=[[135,145,'crate'],[92,325,'barrel'],[245,475,'cable'],[505,112,'panel'],[610,175,'crate'],[825,155,'barrel'],[890,365,'crate'],[555,475,'plant'],[305,125,'sign'],[760,470,'rocks'],[175,485,'cable'],[890,105,'plant'],[65,405,'rocks'],[625,330,'sign'],[835,485,'barrel'],[1060,480,'rocks'],[1220,620,'crate'],[1450,250,'rocks'],[970,900,'plant'],[1380,900,'barrel']];
       exteriorProps.forEach(([px,py,type],i)=>add(px,py+15,()=>drawExteriorProp(ctx,px,py,type,i,timestamp)));
       [[185,300],[760,185],[805,455],[330,485],[535,215]].forEach(([lx,ly],i)=>add(lx,ly+16,()=>drawAbandonedLamp(ctx,lx,ly,timestamp,i)));
@@ -1461,10 +1464,10 @@
       if(pendingBuildId&&!state.builtBuildings.includes(pendingBuildId)&&buildingSites[pendingBuildId]){const site=buildingSites[pendingBuildId];add(site.doorX,site.doorY,()=>drawBuildMarker(ctx,site,timestamp));}
       add(basePlayer.x,basePlayer.y+20,()=>drawExplorer(ctx,basePlayer.x,basePlayer.y,basePlayer.direction,basePlayer.walkFrame));
       renderQueue.sort((a,b)=>a.depth-b.depth).forEach(item=>item.draw());
-      // Objective labels are drawn once by drawBaseObjective; avoid a duplicate overlay label.
+      // 월드 렌더링을 마친 뒤 화면 좌표계로 돌아와 화면 전체에 효과를 적용한다.
+      ctx.restore();
       ctx.fillStyle='rgba(5,10,13,.13)';ctx.fillRect(0,0,w,h);
       const vignette=ctx.createRadialGradient(w/2,h/2,120,w/2,h/2,590);vignette.addColorStop(0,'rgba(0,0,0,0)');vignette.addColorStop(1,'rgba(0,0,0,.34)');ctx.fillStyle=vignette;ctx.fillRect(0,0,w,h);
-      ctx.restore();
     }
 
     function drawRegionWorld(ctx,timestamp) {
