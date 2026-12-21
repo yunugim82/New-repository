@@ -319,6 +319,8 @@
         <nav class="nav" id="sideNav">
           <button class="nav-btn active" data-page="home"><span class="nav-icon">⌂</span>기지</button>
           <button class="nav-btn" data-page="missions"><span class="nav-icon">▤</span>작전</button>
+      <button class="nav-btn" data-page="missionTest"><span class="nav-icon">⚙</span>테스트</button>
+          <button class="nav-btn" data-page="missionTest"><span class="nav-icon">⚙</span>미션 테스트</button>
           <button class="nav-btn" data-page="base"><span class="nav-icon">⌂</span>기지 탐험</button>
           <button class="nav-btn" data-page="explore"><span class="nav-icon">◎</span>탐험</button>
           <button class="nav-btn" data-page="lab"><span class="nav-icon">✧</span>AI 연구소</button>
@@ -501,7 +503,7 @@
     function setPage(page) {
       currentPage = page;
       document.querySelectorAll('[data-page]').forEach(button => button.classList.toggle('active', button.dataset.page === page));
-      const titles = { home: '기지 상황실', missions: '복구 작전', base: '기지 탐험', explore: '행성 탐험', lab: 'AI 에너지 연구소', records: '활동 기록' };
+      const titles = { home: '기지 상황실', missions: '복구 작전', missionTest: '미션 테스트', base: '기지 탐험', explore: '행성 탐험', lab: 'AI 에너지 연구소', records: '활동 기록' };
       document.getElementById('pageTitle').textContent = titles[page] || '에너지 탐험대';
       renderPage();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -511,7 +513,7 @@
       stopBaseGame();
       updateHeader();
       const view = document.getElementById('view');
-      const renderers = { home: renderHome, missions: renderMissions, base: renderBase, explore: renderExplore, lab: renderLab, records: renderRecords };
+      const renderers = { home: renderHome, missions: renderMissions, missionTest: renderMissionTester, base: renderBase, explore: renderExplore, lab: renderLab, records: renderRecords };
       view.innerHTML = (renderers[currentPage] || renderHome)();
       if (currentPage === 'base') startBaseGame();
     }
@@ -566,21 +568,21 @@
 
     function difficultyClass(value) { return value === '일반' ? 'easy' : value === '고급' ? 'medium' : 'hard'; }
 
-    function openMissionTest(id) {
+    function renderMissionTester() {
+      return `<div class="page-intro"><h2>독립 미션 테스트실</h2><p>게임 진행과 분리된 공간에서 미션을 개별 실행하고 조작 및 성공 판정을 확인하세요. 테스트 결과는 실제 저장 데이터에 반영되지 않습니다.</p></div><section class="panel panel-pad"><div class="panel-head"><div><div class="panel-title">테스트할 미션 선택</div><div class="panel-note">미션을 선택하면 아래 테스트 영역에서 바로 실행됩니다.</div></div><span class="tag">ISOLATED TEST</span></div><div class="mission-grid">${baseObjectives.map(o=>`<article class="mission-card"><div class="card-top"><div class="card-icon">${o.icon}</div><span class="pill medium">${o.gameType}</span></div><h3>${escapeHtml(o.title)}</h3><p>${escapeHtml(o.desc)}</p><div class="card-bottom"><button class="btn btn-primary small-btn" data-test-launch="${o.id}" style="width:100%">이 미션 테스트</button></div></article>`).join('')}</div></section><section class="panel panel-pad" id="missionTestStage" style="margin-top:18px"><div class="empty">위 목록에서 미션을 선택하면 이곳에서 실행됩니다.</div></section>`;
+    }
+
+    function launchMissionTestPage(id) {
       const target=baseObjectives.find(item=>item.id===id);
-      if(!target)return;
+      const stage=document.getElementById('missionTestStage');
+      if(!target||!stage)return;
       const advanced=buildAdvancedMission(target);
-      if(!advanced){showToast('이 미션은 현재 현장 전용 테스트 방식입니다.');return;}
-      document.querySelectorAll('.mission-test-overlay').forEach(node=>node.remove());
-      const overlay=document.createElement('div');
-      overlay.className='mini-game-overlay mission-test-overlay';
-      overlay.innerHTML='<div class="mini-game-panel wide" role="dialog" aria-modal="true" aria-label="미션 단독 테스트"><div class="mini-game-kicker">MISSION TEST / ISOLATED MODE</div><h3>'+escapeHtml(advanced.config.title)+'</h3><p>'+escapeHtml(advanced.config.instruction)+'</p>'+advanced.config.content+'<div class="mini-feedback" id="miniFeedback">테스트 모드입니다. 실제 경험치·결정·완료 기록은 변경되지 않습니다.</div><div class="mini-buttons" style="margin-top:12px"><button type="button" class="mini-cancel" data-test-retry>다시 시작</button><button type="button" class="mini-cancel" data-test-close>테스트 창 닫기</button></div></div>';
-      document.body.appendChild(overlay);
-      const feedback=overlay.querySelector('#miniFeedback');
+      if(!advanced){stage.innerHTML='<div class="panel-head"><div><div class="panel-title">'+escapeHtml(target.title)+'</div><div class="panel-note">이 미션은 현재 현장 전용 미니게임 로직으로 구성되어 있어 독립 테스트 페이지에 아직 연결되지 않았습니다.</div></div></div><p class="notice">독립 테스트를 위해서는 기존 현장 미니게임의 실행·판정 부분을 별도로 분리해야 합니다.</p><button class="btn btn-secondary" data-test-return>미션 목록으로</button>';return;}
+      stage.innerHTML='<div class="panel-head"><div><div class="panel-title">'+escapeHtml(advanced.config.title)+'</div><div class="panel-note">'+escapeHtml(advanced.config.kicker)+' · 독립 실행</div></div><button class="btn btn-secondary" data-test-return>미션 목록으로</button></div><p>'+escapeHtml(advanced.config.instruction)+'</p><div id="missionTestPlayArea">'+advanced.config.content+'</div><div class="mini-feedback" id="missionTestFeedback">테스트를 시작하세요. 게임 저장 데이터는 변경되지 않습니다.</div><div class="mini-buttons" style="margin-top:12px"><button type="button" class="btn btn-secondary" data-test-retry-page>다시 시작</button></div>';
+      const feedback=stage.querySelector('#missionTestFeedback');
+      const playArea=stage.querySelector('#missionTestPlayArea');
       const succeed=()=>{feedback.textContent='테스트 성공! 실제 게임 진행 기록에는 반영되지 않았습니다.';};
-      advanced.bind(overlay,feedback,succeed);
-      overlay.querySelector('[data-test-close]').addEventListener('click',()=>overlay.remove());
-      overlay.querySelector('[data-test-retry]').addEventListener('click',()=>openMissionTest(id));
+      advanced.bind(playArea,feedback,succeed);
     }
 
     function renderMissions() {
@@ -596,7 +598,7 @@
           <div class="mission-grid">${baseObjectives.map(o => {
             const done=state.baseTasks.includes(o.id);
             const location=o.scene==='outside'?'기지 외부':((buildings.find(b=>b.id===o.scene.split(':')[1])||{}).name||'건물 내부');
-            return `<article class="mission-card"><div class="card-top"><div class="card-icon">${o.icon}</div><span class="pill ${done?'easy':'medium'}">${done?'완료':location}</span></div><h3>${escapeHtml(o.title)}</h3><p>${escapeHtml(o.desc)}</p><div class="card-bottom"><span class="card-reward">✦ ${o.xp} XP &nbsp; ⚡ ${o.crystals} 결정</span><span class="building-status">${done?'✓ 완료':'미조사'}</span><button class="btn btn-secondary small-btn" data-test-mission="${o.id}" style="margin-top:9px;width:100%">미션 테스트</button></div></article>`;
+            return `<article class="mission-card"><div class="card-top"><div class="card-icon">${o.icon}</div><span class="pill ${done?'easy':'medium'}">${done?'완료':location}</span></div><h3>${escapeHtml(o.title)}</h3><p>${escapeHtml(o.desc)}</p><div class="card-bottom"><span class="card-reward">✦ ${o.xp} XP &nbsp; ⚡ ${o.crystals} 결정</span><span class="building-status">${done?'✓ 완료':'미조사'}</span></div></article>`;
           }).join('')}</div></section>
         <div class="notice" style="margin-top:17px">에너지 결정은 기지 탐험의 복구 작업과 게임 내 전력 차단 활동으로만 획득할 수 있습니다.</div>`;
     }
@@ -2159,8 +2161,12 @@
       if (areaButton) return unlockArea(areaButton.dataset.area);
       const enterAreaButton=event.target.closest('[data-enter-area]');
       if(enterAreaButton) { setPage('base'); setTimeout(()=>enterArea(enterAreaButton.dataset.enterArea),100); return; }
-      const testMissionButton=event.target.closest('[data-test-mission]');
-      if(testMissionButton)return openMissionTest(testMissionButton.dataset.testMission);
+      const testLaunch=event.target.closest('[data-test-launch]');
+      if(testLaunch)return launchMissionTestPage(testLaunch.dataset.testLaunch);
+      const testRetry=event.target.closest('[data-test-retry-page]');
+      if(testRetry){const selected=event.target.closest('#missionTestStage');const title=selected?.querySelector('.panel-title')?.textContent;const target=baseObjectives.find(o=>o.title===title);if(target)return launchMissionTestPage(target.id);}
+      const testReturn=event.target.closest('[data-test-return]');
+      if(testReturn){const stage=document.getElementById('missionTestStage');if(stage)stage.innerHTML='<div class="empty">위 목록에서 미션을 선택하면 이곳에서 실행됩니다.</div>';return;}
       const resetButton = event.target.closest('[data-reset-progress]');
       if (resetButton) return resetTestProgress();
     });
