@@ -398,7 +398,7 @@
       { id: 'bio', icon: '🌱', title: '생태 샘플 선별·회수', desc: '샘플별 수분과 오염 지표를 비교해 복원에 사용할 건강한 샘플 두 개를 선별하세요.', x: 480, y: 390, xp: 16, crystals: 8, scene: 'inside:greenhouse', gameType:'classify', choices:['오염된 토양','건강한 종자','플라스틱 조각'] },
       { id: 'cable', icon: '🔧', title: '파손된 배전 케이블 연결', desc: '전원 공급부에서 분배 장치까지 연결점을 올바른 순서로 이어 배전 경로를 복구하세요.', x: 730, y: 390, xp: 14, crystals: 7, scene: 'inside:research', gameType:'wire' },
       { id: 'water', icon: '💧', title: '정수 펌프 압력 조절', desc: '펌프 밸브를 세 차례 조절해 압력을 단계적으로 안정화하세요.', x: 480, y: 300, xp: 14, crystals: 7, scene: 'inside:command', gameType:'balance' },
-      { id: 'drone', icon: '🛸', title: '정찰 드론 부품 수리', desc: '드론의 각 부품을 점검하고 고장 난 모듈을 분리한 뒤 정상 모듈로 교체하세요.', x: 1450, y: 600, xp: 16, crystals: 8, scene: 'outside', gameType:'diagnose' },
+      { id: 'drone', icon: '🛸', title: '정찰 드론 부품 수리', desc: '드론의 각 부품을 점검하고 고장 난 모듈을 분리한 뒤 정상 모듈로 교체하세요.', x: 1200, y: 650, xp: 16, crystals: 8, scene: 'outside', gameType:'diagnose' },
       { id: 'command-console', icon: '🖥️', title: '중앙 전력 제어판 복구', desc: '정비 기록을 해석해 네 분기 회로의 스위치 상태를 복구하세요.', x: 260, y: 220, xp: 18, crystals: 9, scene: 'inside:command', gameType:'switchgrid' },
       { id: 'command-battery', icon: '🔋', title: '비상 배터리 충전량 조정', desc: '예상 사용량을 계산해 비상 배터리의 충전량과 예비 잔량을 조정하세요.', x: 700, y: 220, xp: 16, crystals: 8, scene: 'inside:command', gameType:'load' },
       { id: 'command-circuit', icon: '🔌', title: '본부 회로 재연결', desc: '발전기·변환기·분배기·저장 장치의 연결 순서를 구성하세요.', x: 260, y: 385, xp: 18, crystals: 9, scene: 'inside:command', gameType:'connect' },
@@ -1443,8 +1443,8 @@
       drawRuinGroundDetails(ctx, timestamp);
       drawDeepAbandonment(ctx, timestamp);
       // 확장 구역의 이동 경로와 외곽 경계를 표시한다.
-      ctx.strokeStyle='#28332e';ctx.lineWidth=58;ctx.lineCap='square';ctx.beginPath();ctx.moveTo(490,540);ctx.lineTo(490,690);ctx.lineTo(760,820);ctx.lineTo(1320,820);ctx.moveTo(490,690);ctx.lineTo(350,650);ctx.lineTo(250,650);ctx.moveTo(960,270);ctx.lineTo(1190,270);ctx.lineTo(1390,430);ctx.lineTo(1450,600);ctx.stroke();
-      ctx.strokeStyle='#53614b';ctx.lineWidth=42;ctx.beginPath();ctx.moveTo(490,540);ctx.lineTo(490,690);ctx.lineTo(760,820);ctx.lineTo(1320,820);ctx.moveTo(490,690);ctx.lineTo(350,650);ctx.lineTo(250,650);ctx.moveTo(960,270);ctx.lineTo(1190,270);ctx.lineTo(1390,430);ctx.lineTo(1450,600);ctx.moveTo(920,540);ctx.lineTo(1080,650);ctx.lineTo(1280,650);ctx.moveTo(760,820);ctx.lineTo(700,940);ctx.stroke();
+      ctx.strokeStyle='#28332e';ctx.lineWidth=58;ctx.lineCap='square';ctx.beginPath();ctx.moveTo(490,540);ctx.lineTo(490,690);ctx.lineTo(760,820);ctx.lineTo(1320,820);ctx.moveTo(490,690);ctx.lineTo(350,650);ctx.lineTo(250,650);ctx.moveTo(960,270);ctx.lineTo(1190,270);ctx.lineTo(1390,430);ctx.stroke();
+      ctx.strokeStyle='#53614b';ctx.lineWidth=42;ctx.beginPath();ctx.moveTo(490,540);ctx.lineTo(490,690);ctx.lineTo(760,820);ctx.lineTo(1320,820);ctx.moveTo(490,690);ctx.lineTo(350,650);ctx.lineTo(250,650);ctx.moveTo(960,270);ctx.lineTo(1190,270);ctx.lineTo(1390,430);ctx.moveTo(920,540);ctx.lineTo(1080,650);ctx.lineTo(1280,650);ctx.moveTo(760,820);ctx.lineTo(700,940);ctx.stroke();
       ctx.fillStyle='rgba(214,211,167,.65)';for(let x=30;x<worldW-20;x+=45){ctx.fillRect(x,18,5,14);ctx.fillRect(x,worldH-32,5,14);}for(let y=35;y<worldH-20;y+=45){ctx.fillRect(18,y,14,5);ctx.fillRect(worldW-32,y,14,5);}
       // Painter's algorithm: every tall object is sorted by its ground contact point.
       // The same depth key is used for buildings, trees, machinery, markers and the player.
