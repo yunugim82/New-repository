@@ -767,7 +767,13 @@
       ];
     }
     function outsideExtendedObstacles() {
-      return [{x:1040,y:90,w:150,h:125},{x:1260,y:360,w:190,h:150},{x:1010,y:690,w:170,h:115},{x:520,y:760,w:210,h:105},{x:1390,y:760,w:120,h:150}];
+      // 폐허 잔해와 붕괴된 설비: 시각적 위치와 플레이어 충돌 위치를 같은 데이터로 관리한다.
+      return [
+        {x:1040,y:90,w:150,h:125},{x:1260,y:360,w:190,h:150},
+        {x:1010,y:690,w:170,h:115},{x:520,y:760,w:210,h:105},
+        {x:1390,y:760,w:120,h:150},{x:760,y:600,w:115,h:80},
+        {x:300,y:760,w:145,h:90},{x:1320,y:90,w:115,h:95}
+      ];
     }
 
     function pointSegmentDistance(px, py, ax, ay, bx, by) {
@@ -1348,9 +1354,15 @@
       const region=regionInfo();
       const outside=outsideInfo();
       const world=region||outside;
-      // 실외와 지역 맵은 플레이어를 카메라 중심으로 추적하고, 실내만 고정한다.
-      if(world){baseGame.cameraX=Math.max(0,Math.min(world.width,basePlayer.x));baseGame.cameraY=Math.max(0,Math.min(world.height,basePlayer.y));}
-      else {baseGame.cameraX=480;baseGame.cameraY=270;}
+      // 화면의 절반 크기만큼 카메라가 이동할 여유가 있는 구간에서만 추적한다.
+      // 맵 가장자리에서는 카메라가 멈추므로 플레이어가 화면 안에서 직접 움직인다.
+      if(world){
+        const halfW=480/baseCameraScale(),halfH=270/baseCameraScale();
+        const minX=Math.min(halfW,world.width/2),maxX=Math.max(minX,world.width-halfW);
+        const minY=Math.min(halfH,world.height/2),maxY=Math.max(minY,world.height-halfH);
+        baseGame.cameraX=Math.max(minX,Math.min(maxX,basePlayer.x));
+        baseGame.cameraY=Math.max(minY,Math.min(maxY,basePlayer.y));
+      } else {baseGame.cameraX=480;baseGame.cameraY=270;}
       if (baseGame.scene === 'outside') drawBaseWorld(baseGame.ctx, timestamp); else if(baseGame.scene.startsWith('region:')) drawRegionWorld(baseGame.ctx,timestamp); else drawInteriorWorld(baseGame.ctx, timestamp);
       updateBasePrompt();
       baseGame.raf = requestAnimationFrame(baseGameLoop);
@@ -1384,7 +1396,10 @@
     function cameraPosition() {
       const size=regionInfo()||outsideInfo();
       if(!size) return {x:480,y:270};
-      return {x:Math.max(0,Math.min(size.width,baseGame?.cameraX??480)),y:Math.max(0,Math.min(size.height,baseGame?.cameraY??270))};
+      const halfW=480/baseCameraScale(),halfH=270/baseCameraScale();
+      const minX=Math.min(halfW,size.width/2),maxX=Math.max(minX,size.width-halfW);
+      const minY=Math.min(halfH,size.height/2),maxY=Math.max(minY,size.height-halfH);
+      return {x:Math.max(minX,Math.min(maxX,baseGame?.cameraX??480)),y:Math.max(minY,Math.min(maxY,baseGame?.cameraY??270))};
     }
     function applyBaseCamera(ctx) {
       const scale=baseCameraScale(),cam=cameraPosition();
@@ -1405,7 +1420,7 @@
       applyBaseCamera(ctx);
       ctx.fillStyle = '#303a38'; ctx.fillRect(-100, -100, worldW+200, worldH+200);
       const skyFade = ctx.createLinearGradient(0, 0, 0, worldH); skyFade.addColorStop(0, '#3c5148'); skyFade.addColorStop(.48, '#303e38'); skyFade.addColorStop(1, '#202d2b'); ctx.fillStyle = skyFade; ctx.fillRect(0, 0, worldW, worldH);
-      ctx.fillStyle = 'rgba(173,190,145,.045)'; ctx.fillRect(0, 190, w, 52); ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(0, 430, w, 110);
+      ctx.fillStyle = 'rgba(173,190,145,.045)'; ctx.fillRect(0, 190, worldW, 52); ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(0, worldH-110, worldW, 110);
       for (let y = 0; y < worldH; y += 32) for (let x = 0; x < worldW; x += 32) {
         const n = ((x * 13 + y * 7) % 11);
         ctx.fillStyle = n < 3 ? 'rgba(5,13,13,.30)' : n < 6 ? 'rgba(123,139,119,.09)' : 'rgba(170,169,142,.035)';
@@ -1429,7 +1444,7 @@
       drawDeepAbandonment(ctx, timestamp);
       // 확장 구역의 이동 경로와 외곽 경계를 표시한다.
       ctx.strokeStyle='#28332e';ctx.lineWidth=58;ctx.lineCap='square';ctx.beginPath();ctx.moveTo(490,540);ctx.lineTo(490,690);ctx.lineTo(760,820);ctx.lineTo(1320,820);ctx.moveTo(960,270);ctx.lineTo(1190,270);ctx.lineTo(1390,430);ctx.stroke();
-      ctx.strokeStyle='#53614b';ctx.lineWidth=42;ctx.beginPath();ctx.moveTo(490,540);ctx.lineTo(490,690);ctx.lineTo(760,820);ctx.lineTo(1320,820);ctx.moveTo(960,270);ctx.lineTo(1190,270);ctx.lineTo(1390,430);ctx.stroke();
+      ctx.strokeStyle='#53614b';ctx.lineWidth=42;ctx.beginPath();ctx.moveTo(490,540);ctx.lineTo(490,690);ctx.lineTo(760,820);ctx.lineTo(1320,820);ctx.moveTo(960,270);ctx.lineTo(1190,270);ctx.lineTo(1390,430);ctx.moveTo(920,540);ctx.lineTo(1080,650);ctx.lineTo(1280,650);ctx.moveTo(760,820);ctx.lineTo(700,940);ctx.stroke();
       ctx.fillStyle='rgba(214,211,167,.65)';for(let x=30;x<worldW-20;x+=45){ctx.fillRect(x,18,5,14);ctx.fillRect(x,worldH-32,5,14);}for(let y=35;y<worldH-20;y+=45){ctx.fillRect(18,y,14,5);ctx.fillRect(worldW-32,y,14,5);}
       // Painter's algorithm: every tall object is sorted by its ground contact point.
       // The same depth key is used for buildings, trees, machinery, markers and the player.
@@ -1440,10 +1455,10 @@
       ctx.fillStyle='#23392c';ctx.fillRect(395,32,190,27);ctx.fillStyle='#e5efcd';ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.fillText('LUMINA  RUINS',490,50);
       const renderQueue=[];
       const add=(x,y,draw)=>renderQueue.push({depth:x*0.14+y*0.70,draw});
-      const treePositions=[[65,95],[72,235],[75,470],[890,85],[900,300],[890,470],[1110,300],[1320,150],[1480,570],[1110,900],[850,900],[250,850],[70,700]];
+      const treePositions=[[65,95],[72,235],[75,470],[890,85],[900,300],[890,470],[1110,300],[1320,150],[1480,570],[1110,900],[850,900],[250,850],[70,700],[980,80],[1190,180],[1510,350],[1510,680],[1210,930],[920,940],[380,930],[80,880],[250,610],[590,650],[960,500]];
       treePositions.forEach(([tx,ty])=>add(tx,ty+27,()=>drawBaseTree(ctx,tx,ty)));
-      outsideExtendedObstacles().forEach((o,i)=>add(o.x+o.w/2,o.y+o.h,()=>{ctx.fillStyle='rgba(8,15,13,.28)';ctx.fillRect(o.x+5,o.y+o.h-9,o.w-10,12);ctx.fillStyle='#394741';ctx.fillRect(o.x,o.y,o.w,o.h);ctx.fillStyle='#59675a';ctx.fillRect(o.x+8,o.y+8,o.w-16,Math.max(12,o.h*.25));ctx.fillStyle='rgba(190,190,150,.35)';ctx.fillRect(o.x+14,o.y+14,Math.max(18,o.w*.22),5);}));
-      const exteriorProps=[[135,145,'crate'],[92,325,'barrel'],[245,475,'cable'],[505,112,'panel'],[610,175,'crate'],[825,155,'barrel'],[890,365,'crate'],[555,475,'plant'],[305,125,'sign'],[760,470,'rocks'],[175,485,'cable'],[890,105,'plant'],[65,405,'rocks'],[625,330,'sign'],[835,485,'barrel'],[1060,480,'rocks'],[1220,620,'crate'],[1450,250,'rocks'],[970,900,'plant'],[1380,900,'barrel']];
+      outsideExtendedObstacles().forEach((o,i)=>add(o.x+o.w/2,o.y+o.h,()=>{ctx.fillStyle='rgba(8,15,13,.28)';ctx.fillRect(o.x+5,o.y+o.h-9,o.w-10,12);ctx.fillStyle=i%2?'#394741':'#424b43';ctx.fillRect(o.x,o.y,o.w,o.h);ctx.fillStyle='#59675a';ctx.fillRect(o.x+8,o.y+8,o.w-16,Math.max(12,o.h*.25));ctx.fillStyle='rgba(190,190,150,.35)';ctx.fillRect(o.x+14,o.y+14,Math.max(18,o.w*.22),5);ctx.strokeStyle='rgba(25,35,29,.75)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(o.x+18,o.y+o.h-12);ctx.lineTo(o.x+o.w-20,o.y+18);ctx.stroke();}));
+      const exteriorProps=[[135,145,'crate'],[92,325,'barrel'],[245,475,'cable'],[505,112,'panel'],[610,175,'crate'],[825,155,'barrel'],[890,365,'crate'],[555,475,'plant'],[305,125,'sign'],[760,470,'rocks'],[175,485,'cable'],[890,105,'plant'],[65,405,'rocks'],[625,330,'sign'],[835,485,'barrel'],[1060,480,'rocks'],[1220,620,'crate'],[1450,250,'rocks'],[970,900,'plant'],[1380,900,'barrel'],[930,190,'cable'],[1210,270,'panel'],[1510,490,'sign'],[1140,760,'crate'],[900,740,'barrel'],[650,930,'rocks'],[380,650,'plant'],[220,900,'cable'],[1470,900,'panel'],[1040,550,'plant'],[1330,590,'crate'],[790,500,'sign']];
       exteriorProps.forEach(([px,py,type],i)=>add(px,py+15,()=>drawExteriorProp(ctx,px,py,type,i,timestamp)));
       [[185,300],[760,185],[805,455],[330,485],[535,215]].forEach(([lx,ly],i)=>add(lx,ly+16,()=>drawAbandonedLamp(ctx,lx,ly,timestamp,i)));
       { const site=buildingSites.command; add(site.doorX,site.doorY,()=>drawBaseBuilding(ctx,site.x,site.y,site.w,118,'#567c68','#b6cf91','COMMAND',site.depth)); }
