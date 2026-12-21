@@ -1419,7 +1419,7 @@
       // 확장된 실외 월드를 카메라로 이동한다. 캔버스 크기는 화면 영역으로 유지한다.
       applyBaseCamera(ctx);
       ctx.fillStyle = '#303a38'; ctx.fillRect(-100, -100, worldW+200, worldH+200);
-      const skyFade = ctx.createLinearGradient(0, 0, 0, worldH); skyFade.addColorStop(0, '#3c5148'); skyFade.addColorStop(.48, '#303e38'); skyFade.addColorStop(1, '#202d2b'); ctx.fillStyle = skyFade; ctx.fillRect(0, 0, worldW, worldH);
+      const skyFade = ctx.createLinearGradient(0, 0, 0, worldH); skyFade.addColorStop(0, '#4b4a3d'); skyFade.addColorStop(.42, '#343b34'); skyFade.addColorStop(1, '#252c29'); ctx.fillStyle = skyFade; ctx.fillRect(0, 0, worldW, worldH);
       ctx.fillStyle = 'rgba(173,190,145,.045)'; ctx.fillRect(0, 190, worldW, 52); ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(0, worldH-110, worldW, 110);
       for (let y = 0; y < worldH; y += 32) for (let x = 0; x < worldW; x += 32) {
         const n = ((x * 13 + y * 7) % 11);
@@ -1442,6 +1442,7 @@
       drawRuinVines(ctx,timestamp);
       drawRuinGroundDetails(ctx, timestamp);
       drawDeepAbandonment(ctx, timestamp);
+      drawExpandedRuins(ctx,timestamp);
       // 확장 구역의 이동 경로와 외곽 경계를 표시한다.
       ctx.strokeStyle='#28332e';ctx.lineWidth=58;ctx.lineCap='square';ctx.beginPath();ctx.moveTo(490,540);ctx.lineTo(490,690);ctx.lineTo(760,820);ctx.lineTo(1320,820);ctx.moveTo(490,690);ctx.lineTo(350,650);ctx.lineTo(250,650);ctx.moveTo(960,270);ctx.lineTo(1190,270);ctx.lineTo(1390,430);ctx.stroke();
       ctx.strokeStyle='#53614b';ctx.lineWidth=42;ctx.beginPath();ctx.moveTo(490,540);ctx.lineTo(490,690);ctx.lineTo(760,820);ctx.lineTo(1320,820);ctx.moveTo(490,690);ctx.lineTo(350,650);ctx.lineTo(250,650);ctx.moveTo(960,270);ctx.lineTo(1190,270);ctx.lineTo(1390,430);ctx.moveTo(920,540);ctx.lineTo(1080,650);ctx.lineTo(1280,650);ctx.moveTo(760,820);ctx.lineTo(700,940);ctx.stroke();
@@ -1454,6 +1455,8 @@
       const add=(x,y,draw)=>renderQueue.push({depth:x*0.14+y*0.70,draw});
       const treePositions=[[65,95],[72,235],[75,470],[890,85],[900,300],[890,470],[1110,300],[1320,150],[1480,570],[1110,900],[850,900],[250,850],[70,700],[980,80],[1190,180],[1510,350],[1510,680],[1210,930],[920,940],[380,930],[80,880],[250,610],[590,650],[960,500]];
       treePositions.forEach(([tx,ty])=>add(tx,ty+27,()=>drawBaseTree(ctx,tx,ty)));
+      const ruinSites=[[1010,205,0],[1370,520,1],[190,820,2],[720,930,1],[990,700,2],[320,590,0],[1470,820,1],[590,115,2],[1260,170,0]];
+      ruinSites.forEach(([rx,ry,variant],i)=>add(rx,ry+22,()=>drawCollapsedRuin(ctx,rx,ry,variant,i)));
       outsideExtendedObstacles().forEach((o,i)=>add(o.x+o.w/2,o.y+o.h,()=>{ctx.fillStyle='rgba(8,15,13,.28)';ctx.fillRect(o.x+5,o.y+o.h-9,o.w-10,12);ctx.fillStyle=i%2?'#394741':'#424b43';ctx.fillRect(o.x,o.y,o.w,o.h);ctx.fillStyle='#59675a';ctx.fillRect(o.x+8,o.y+8,o.w-16,Math.max(12,o.h*.25));ctx.fillStyle='rgba(190,190,150,.35)';ctx.fillRect(o.x+14,o.y+14,Math.max(18,o.w*.22),5);ctx.strokeStyle='rgba(25,35,29,.75)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(o.x+18,o.y+o.h-12);ctx.lineTo(o.x+o.w-20,o.y+18);ctx.stroke();}));
       const exteriorProps=[[135,145,'crate'],[92,325,'barrel'],[245,475,'cable'],[505,112,'panel'],[610,175,'crate'],[825,155,'barrel'],[890,365,'crate'],[555,475,'plant'],[305,125,'sign'],[760,470,'rocks'],[175,485,'cable'],[890,105,'plant'],[65,405,'rocks'],[625,330,'sign'],[835,485,'barrel'],[1060,480,'rocks'],[1220,620,'crate'],[1450,250,'rocks'],[970,900,'plant'],[1380,900,'barrel'],[930,190,'cable'],[1210,270,'panel'],[1510,490,'sign'],[1140,760,'crate'],[900,740,'barrel'],[650,930,'rocks'],[380,650,'plant'],[220,900,'cable'],[1470,900,'panel'],[1040,550,'plant'],[1330,590,'crate'],[790,500,'sign']];
       exteriorProps.forEach(([px,py,type],i)=>add(px,py+15,()=>drawExteriorProp(ctx,px,py,type,i,timestamp)));
@@ -1686,6 +1689,57 @@
       } else if(type==='rocks'){
         for(let i=0;i<4;i++){ctx.fillStyle=['#56625a','#737665','#424f49','#8a896d'][i];ctx.beginPath();ctx.moveTo(x-17+i*9,y);ctx.lineTo(x-12+i*9,y-9-(i%2)*4);ctx.lineTo(x-3+i*9,y-6);ctx.lineTo(x+1+i*9,y);ctx.closePath();ctx.fill();}
       }
+      ctx.restore();
+    }
+
+    function drawExpandedRuins(ctx,timestamp) {
+      // Wider-world damage: cracked asphalt, rust stains, moss and abandoned utility lines.
+      const cracks=[
+        [1010,330,42,28],[1280,735,56,36],[220,735,48,32],[780,565,38,26],
+        [1450,310,44,30],[600,900,62,34],[1120,910,50,30],[350,120,36,24],
+        [900,455,54,35],[1500,690,34,25],[520,600,48,30],[1180,120,42,28]
+      ];
+      cracks.forEach(([x,y,w,d],i)=>{
+        ctx.fillStyle='rgba(8,13,12,.42)';
+        ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+w*.42,y-5);ctx.lineTo(x+w,y+d*.28);ctx.lineTo(x+w*.72,y+d);ctx.lineTo(x+w*.18,y+d*.82);ctx.lineTo(x-5,y+d*.35);ctx.closePath();ctx.fill();
+        ctx.strokeStyle='rgba(151,145,112,.25)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+5,y+4);ctx.lineTo(x+w*.4,y+d*.36);ctx.lineTo(x+w*.31,y+d*.72);ctx.moveTo(x+w*.4,y+d*.36);ctx.lineTo(x+w*.82,y+d*.18);ctx.stroke();
+        ctx.fillStyle='rgba(70,91,55,.32)';ctx.fillRect(x+w*.62,y+d*.62,Math.max(8,w*.2),4);
+      });
+      const rust=[[1080,380],[1320,690],[170,600],[690,880],[1510,420],[430,720],[940,120],[1190,850]];
+      rust.forEach(([x,y],i)=>{
+        ctx.fillStyle='rgba(112,67,39,.18)';ctx.beginPath();ctx.ellipse(x,y,18+i%3*5,7+i%2*3,-.2,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='rgba(153,103,57,.16)';ctx.fillRect(x-7,y-2,13,3);
+      });
+      // Old utility conduits are broken and partly buried; they are visual details only.
+      ctx.save();ctx.lineCap='round';
+      [[1030,540,1085,570],[250,900,300,875],[1320,230,1370,255],[790,700,845,680],[550,150,590,175]].forEach(([x1,y1,x2,y2],i)=>{
+        ctx.strokeStyle='rgba(13,20,18,.82)';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+        ctx.strokeStyle=i%2?'rgba(137,91,53,.7)':'rgba(102,112,89,.7)';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x1+3,y1-2);ctx.lineTo(x2-5,y2-1);ctx.stroke();
+        ctx.strokeStyle='#222b25';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x2-5,y2-1);ctx.lineTo(x2+4,y2+8);ctx.stroke();
+      });
+      ctx.restore();
+      // Moss has reclaimed damp cracks and the edges of old roads.
+      [[1050,610],[1380,760],[160,520],[760,970],[1160,460],[450,850],[1510,170],[880,300],[310,930],[1240,570]].forEach(([x,y],i)=>{
+        ctx.fillStyle='rgba(62,91,52,.28)';ctx.beginPath();ctx.ellipse(x,y,18+i%4*4,5+i%3*2,-.18,0,Math.PI*2);ctx.fill();
+        for(let j=0;j<3;j++){ctx.fillStyle=j%2?'rgba(111,139,73,.34)':'rgba(79,111,62,.38)';ctx.fillRect(x-8+j*7,y-4-(j%2)*3,5,3);}
+      });
+    }
+
+    function drawCollapsedRuin(ctx,x,y,variant,index) {
+      // Low collapsed masonry piles with exposed, bent reinforcement bars.
+      ctx.save();
+      ctx.fillStyle='rgba(3,8,7,.38)';ctx.beginPath();ctx.ellipse(x,y+10,39,13,-.12,0,Math.PI*2);ctx.fill();
+      const pieces=variant===0?[[ -25,0,30,12],[-5,-8,28,15],[18,2,25,11],[-13,-15,22,10]]:variant===1?[[-30,1,26,13],[-8,-12,34,14],[18,-3,28,12],[5,-19,18,9]]:[[-24,-5,24,11],[-3,-13,30,13],[21,1,22,10],[-4,2,28,9]];
+      pieces.forEach(([dx,dy,w,d],i)=>{
+        ctx.fillStyle=['#55594e','#777565','#474f48','#686b5d'][(i+index)%4];
+        ctx.beginPath();ctx.moveTo(x+dx,y+dy);ctx.lineTo(x+dx+w*.72,y+dy-5);ctx.lineTo(x+dx+w,y+dy+d*.45);ctx.lineTo(x+dx+w*.25,y+dy+d);ctx.closePath();ctx.fill();
+        ctx.strokeStyle='rgba(183,171,132,.28)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+dx+4,y+dy+2);ctx.lineTo(x+dx+w*.55,y+dy+d*.45);ctx.stroke();
+      });
+      ctx.strokeStyle='#665b48';ctx.lineWidth=3;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(x-13,y-13);ctx.lineTo(x-19,y-29);ctx.lineTo(x-26,y-32);ctx.moveTo(x+9,y-14);ctx.lineTo(x+16,y-27);ctx.lineTo(x+24,y-30);ctx.stroke();
+      ctx.strokeStyle='rgba(151,104,62,.65)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x-14,y-14);ctx.lineTo(x-20,y-29);ctx.moveTo(x+10,y-15);ctx.lineTo(x+17,y-27);ctx.stroke();
+      // Small weed clusters growing between concrete fragments.
+      ctx.strokeStyle='#526b43';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+2,y-10);ctx.lineTo(x-2,y-24);ctx.moveTo(x+2,y-10);ctx.lineTo(x+9,y-22);ctx.moveTo(x+2,y-10);ctx.lineTo(x+4,y-27);ctx.stroke();
       ctx.restore();
     }
 
