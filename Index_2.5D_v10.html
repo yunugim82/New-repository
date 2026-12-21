@@ -786,9 +786,14 @@
       return inside || minEdge<radius;
     }
 
+    const BASE_OUTSIDE_WIDTH = 1600;
+    const BASE_OUTSIDE_HEIGHT = 1000;
     function regionInfo() {
       const id = baseGame?.scene?.startsWith('region:') ? baseGame.scene.split(':')[1] : null;
       return id ? ({ desert:{width:1440,height:900}, forest:{width:1360,height:860}, highland:{width:1500,height:920} }[id] || null) : null;
+    }
+    function outsideInfo() {
+      return baseGame?.scene === 'outside' ? {width:BASE_OUTSIDE_WIDTH,height:BASE_OUTSIDE_HEIGHT} : null;
     }
 
     function regionObstacles() {
@@ -807,8 +812,9 @@
         return !regionObstacles().some(r=>x+radius>r.x && x-radius<r.x+r.w && y+radius>r.y && y-radius<r.y+r.h);
       }
       if (baseGame && baseGame.scene !== 'outside') return x > 35 && x < 925 && y > 35 && y < 505;
-      if (x < 25 + radius || x > 935 - radius || y < 25 + radius || y > 515 - radius) return false;
-      if (baseObstacles().some(r => x + radius > r.x && x - radius < r.x + r.w && y + radius > r.y && y - radius < r.y + r.h)) return false;
+      if (x < 25 + radius || x > BASE_OUTSIDE_WIDTH-25-radius || y < 25 + radius || y > BASE_OUTSIDE_HEIGHT-25-radius) return false;
+      const outerObstacles=[{x:1040,y:90,w:150,h:125},{x:1260,y:360,w:190,h:150},{x:1010,y:690,w:170,h:115},{x:520,y:760,w:210,h:105},{x:1390,y:760,w:120,h:150}];
+      if ([...baseObstacles(),...outerObstacles].some(r => x + radius > r.x && x - radius < r.x + r.w && y + radius > r.y && y - radius < r.y + r.h)) return false;
       const footprints=Object.entries(buildingSites).filter(([id])=>state.builtBuildings.includes(id)).map(([,site])=>site);
       return !footprints.some(site=>isInsideBuildingFootprint(x,y,site,radius));
     }
@@ -1338,10 +1344,10 @@
       if (!baseGame) return;
       updateBasePlayer(dt);
       const region=regionInfo();
-      const targetX=region?Math.max(480,Math.min(region.width-480,basePlayer.x)):480;
-      const targetY=region?Math.max(270,Math.min(region.height-270,basePlayer.y)):270;
-      // 지역 맵에서는 캐릭터를 화면 중앙에 유지하고, 맵 끝에서만 카메라 이동을 멈춘다.
-      if(region){baseGame.cameraX=targetX;baseGame.cameraY=targetY;}
+      const outside=outsideInfo();
+      const world=region||outside;
+      // 실외와 지역 맵은 플레이어를 카메라 중심으로 추적하고, 실내만 고정한다.
+      if(world){baseGame.cameraX=Math.max(0,Math.min(world.width,basePlayer.x));baseGame.cameraY=Math.max(0,Math.min(world.height,basePlayer.y));}
       else {baseGame.cameraX=480;baseGame.cameraY=270;}
       if (baseGame.scene === 'outside') drawBaseWorld(baseGame.ctx, timestamp); else if(baseGame.scene.startsWith('region:')) drawRegionWorld(baseGame.ctx,timestamp); else drawInteriorWorld(baseGame.ctx, timestamp);
       updateBasePrompt();
@@ -1374,9 +1380,9 @@
       return Math.min(960 / (960 * c + 540 * sn), 540 / (960 * sn + 540 * c));
     }
     function cameraPosition() {
-      const size=regionInfo();
-      const maxX=size?size.width-480:480, maxY=size?size.height-270:270;
-      return {x:Math.max(480,Math.min(maxX,baseGame?.cameraX??480)),y:Math.max(270,Math.min(maxY,baseGame?.cameraY??270))};
+      const size=regionInfo()||outsideInfo();
+      if(!size) return {x:480,y:270};
+      return {x:Math.max(0,Math.min(size.width,baseGame?.cameraX??480)),y:Math.max(0,Math.min(size.height,baseGame?.cameraY??270))};
     }
     function applyBaseCamera(ctx) {
       const scale=baseCameraScale(),cam=cameraPosition();
@@ -1389,16 +1395,16 @@
     }
 
     function drawBaseWorld(ctx, timestamp) {
-      const w = 960, h = 540;
+      const w = 960, h = 540, worldW=BASE_OUTSIDE_WIDTH, worldH=BASE_OUTSIDE_HEIGHT;
       ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = '#172322'; ctx.fillRect(0, 0, w, h);
       ctx.save();
-      // 화면의 가로·세로 비율을 유지한 채 게임 장면 전체를 회전한다.
+      // 확장된 실외 월드를 카메라로 이동한다. 캔버스 크기는 화면 영역으로 유지한다.
       applyBaseCamera(ctx);
-      ctx.fillStyle = '#303a38'; ctx.fillRect(-150, -80, 1250, 720);
-      const skyFade = ctx.createLinearGradient(0, 0, 0, h); skyFade.addColorStop(0, '#3c5148'); skyFade.addColorStop(.48, '#303e38'); skyFade.addColorStop(1, '#202d2b'); ctx.fillStyle = skyFade; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#303a38'; ctx.fillRect(-100, -100, worldW+200, worldH+200);
+      const skyFade = ctx.createLinearGradient(0, 0, 0, worldH); skyFade.addColorStop(0, '#3c5148'); skyFade.addColorStop(.48, '#303e38'); skyFade.addColorStop(1, '#202d2b'); ctx.fillStyle = skyFade; ctx.fillRect(0, 0, worldW, worldH);
       ctx.fillStyle = 'rgba(173,190,145,.045)'; ctx.fillRect(0, 190, w, 52); ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(0, 430, w, 110);
-      for (let y = 0; y < h; y += 32) for (let x = 0; x < w; x += 32) {
+      for (let y = 0; y < worldH; y += 32) for (let x = 0; x < worldW; x += 32) {
         const n = ((x * 13 + y * 7) % 11);
         ctx.fillStyle = n < 3 ? 'rgba(5,13,13,.30)' : n < 6 ? 'rgba(123,139,119,.09)' : 'rgba(170,169,142,.035)';
         ctx.fillRect(x + (n % 4) * 3, y + (n % 3) * 4, 16 + (n % 3) * 4, 7 + (n % 2) * 4);
@@ -1419,7 +1425,10 @@
       drawRuinVines(ctx,timestamp);
       drawRuinGroundDetails(ctx, timestamp);
       drawDeepAbandonment(ctx, timestamp);
-
+      // 확장 구역의 이동 경로와 외곽 경계를 표시한다.
+      ctx.strokeStyle='#28332e';ctx.lineWidth=58;ctx.lineCap='square';ctx.beginPath();ctx.moveTo(490,540);ctx.lineTo(490,690);ctx.lineTo(760,820);ctx.lineTo(1320,820);ctx.moveTo(960,270);ctx.lineTo(1190,270);ctx.lineTo(1390,430);ctx.stroke();
+      ctx.strokeStyle='#53614b';ctx.lineWidth=42;ctx.beginPath();ctx.moveTo(490,540);ctx.lineTo(490,690);ctx.lineTo(760,820);ctx.lineTo(1320,820);ctx.moveTo(960,270);ctx.lineTo(1190,270);ctx.lineTo(1390,430);ctx.stroke();
+      ctx.fillStyle='rgba(214,211,167,.65)';for(let x=30;x<worldW-20;x+=45){ctx.fillRect(x,18,5,14);ctx.fillRect(x,worldH-32,5,14);}for(let y=35;y<worldH-20;y+=45){ctx.fillRect(18,y,14,5);ctx.fillRect(worldW-32,y,14,5);}
       // Painter's algorithm: every tall object is sorted by its ground contact point.
       // The same depth key is used for buildings, trees, machinery, markers and the player.
       // Fence and sign sit in the far background and do not participate in actor occlusion.
@@ -1429,9 +1438,9 @@
       ctx.fillStyle='#23392c';ctx.fillRect(395,32,190,27);ctx.fillStyle='#e5efcd';ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.fillText('LUMINA  RUINS',490,50);
       const renderQueue=[];
       const add=(x,y,draw)=>renderQueue.push({depth:x*0.14+y*0.70,draw});
-      const treePositions=[[65,95],[72,235],[75,470],[890,85],[900,300],[890,470]];
+      const treePositions=[[65,95],[72,235],[75,470],[890,85],[900,300],[890,470],[1110,300],[1320,150],[1480,570],[1110,900],[850,900],[250,850],[70,700]];
       treePositions.forEach(([tx,ty])=>add(tx,ty+27,()=>drawBaseTree(ctx,tx,ty)));
-      const exteriorProps=[[135,145,'crate'],[92,325,'barrel'],[245,475,'cable'],[505,112,'panel'],[610,175,'crate'],[825,155,'barrel'],[890,365,'crate'],[555,475,'plant'],[305,125,'sign'],[760,470,'rocks'],[175,485,'cable'],[890,105,'plant'],[65,405,'rocks'],[625,330,'sign'],[835,485,'barrel']];
+      const exteriorProps=[[135,145,'crate'],[92,325,'barrel'],[245,475,'cable'],[505,112,'panel'],[610,175,'crate'],[825,155,'barrel'],[890,365,'crate'],[555,475,'plant'],[305,125,'sign'],[760,470,'rocks'],[175,485,'cable'],[890,105,'plant'],[65,405,'rocks'],[625,330,'sign'],[835,485,'barrel'],[1060,480,'rocks'],[1220,620,'crate'],[1450,250,'rocks'],[970,900,'plant'],[1380,900,'barrel']];
       exteriorProps.forEach(([px,py,type],i)=>add(px,py+15,()=>drawExteriorProp(ctx,px,py,type,i,timestamp)));
       [[185,300],[760,185],[805,455],[330,485],[535,215]].forEach(([lx,ly],i)=>add(lx,ly+16,()=>drawAbandonedLamp(ctx,lx,ly,timestamp,i)));
       { const site=buildingSites.command; add(site.doorX,site.doorY,()=>drawBaseBuilding(ctx,site.x,site.y,site.w,118,'#567c68','#b6cf91','COMMAND',site.depth)); }
