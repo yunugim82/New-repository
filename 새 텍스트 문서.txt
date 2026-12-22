@@ -3662,12 +3662,16 @@
           ai.steeringWheel.position.y = 1.29
             + Math.sin(raceElapsed * 47 + ai.index * .7) * vibration;
           ai.steeringWheel.rotation.x = Math.sin(raceElapsed * 39 + ai.index * .5) * vibration * .45;
-          updateCockpitArms(ai.steeringWheel, ai.cockpitArms);
+          ai.cockpitArmClock = (ai.cockpitArmClock || 0) + deltaSeconds;
+          if (ai.cockpitArmClock >= 1 / 30) {
+            ai.cockpitArmClock %= 1 / 30;
+            updateCockpitArms(ai.steeringWheel, ai.cockpitArms);
+          }
         }
         ai.cockpitDisplayClock = (ai.cockpitDisplayClock || 0) + deltaSeconds;
-        if (ai.cockpitDisplayClock >= .075) {
+        if (ai.cockpitDisplayClock >= .15) {
           const elapsed = ai.cockpitDisplayClock;
-          ai.cockpitDisplayClock %= .075;
+          ai.cockpitDisplayClock %= .15;
           updateAICockpitDashboard(ai, elapsed);
         }
       });
@@ -7222,7 +7226,12 @@
       camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, .1, 600);
       camera.position.set(72, 13, 24);
 
-      renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('game'), antialias: true, powerPreference: 'high-performance' });
+      renderer = new THREE.WebGLRenderer({
+        canvas: document.getElementById('game'),
+        // Touch/compact devices save GPU work; desktop keeps full antialiasing.
+        antialias: getRenderPixelRatioCap() > 1.0,
+        powerPreference: 'high-performance'
+      });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, getRenderPixelRatioCap()));
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.shadowMap.enabled = true;
@@ -13023,7 +13032,7 @@
       // The renderer updates parent, car and spotlight target world matrices in its normal scene traversal.
       // Avoid forcing a second full matrix traversal across every car and child mesh each frame.
       if (renderer.shadowMap.enabled) {
-        renderer.shadowMap.needsUpdate = (++shadowRefreshFrame % 3) === 1;
+        renderer.shadowMap.needsUpdate = (++shadowRefreshFrame % 4) === 1;
       }
       renderer.render(scene, camera);
     }
