@@ -1484,6 +1484,16 @@
       .race-analysis-row { min-width:900px; }
     }
 
+  
+    /* Touch driving controls: rendered only on touch devices while the race HUD is active. */
+    #mobileControls { display:none; position:fixed; z-index:30; left:0; right:0; bottom:max(18px, env(safe-area-inset-bottom)); padding:0 18px; align-items:end; justify-content:space-between; pointer-events:none; user-select:none; -webkit-user-select:none; }
+    #mobileControls .mobile-steering, #mobileControls .mobile-pedals { display:flex; gap:12px; align-items:end; pointer-events:auto; }
+    #mobileControls button { width:clamp(58px, 13vw, 82px); height:clamp(58px, 13vw, 82px); border:1px solid rgba(220,240,235,.42); border-radius:18px; color:#f4f7f4; background:rgba(10,19,23,.68); box-shadow:0 5px 18px rgba(0,0,0,.28), inset 0 1px rgba(255,255,255,.12); backdrop-filter:blur(8px); font:800 22px/1 system-ui,sans-serif; touch-action:none; -webkit-tap-highlight-color:transparent; }
+    #mobileControls button[data-mobile-key="KeyW"] { color:#172018; background:rgba(217,242,122,.88); }
+    #mobileControls button[data-mobile-key="KeyS"] { background:rgba(180,75,63,.82); }
+    #mobileControls button:active, #mobileControls button.is-pressed { transform:scale(.95); filter:brightness(1.2); }
+    @media (pointer:coarse) { body:has(#hud:not(.hidden)) #mobileControls { display:flex; } }
+    @media (pointer:fine) { #mobileControls { display:none !important; } }
   </style>
 </head>
 <body>
@@ -1508,6 +1518,16 @@
   <button id="cameraButton" class="hidden" type="button" aria-label="카메라 시점 전환">CHASE VIEW</button>
   <button id="frontCheckButton" class="hidden" type="button" aria-label="차량 전면 손상 확인" aria-pressed="false">FRONT CHECK</button>
   <button id="damageQuickButton" class="hidden" type="button" aria-controls="damageDetailPanel" aria-expanded="false">DAMAGE / I</button>
+  <div id="mobileControls" aria-label="모바일 주행 조작">
+    <div class="mobile-steering">
+      <button type="button" data-mobile-key="KeyA" aria-label="왼쪽 조향">◀</button>
+      <button type="button" data-mobile-key="KeyD" aria-label="오른쪽 조향">▶</button>
+    </div>
+    <div class="mobile-pedals">
+      <button type="button" data-mobile-key="KeyS" aria-label="브레이크">▼</button>
+      <button type="button" data-mobile-key="KeyW" aria-label="가속">▲</button>
+    </div>
+  </div>
 
   <section id="hud" class="hidden">
     <div class="hud-card speed-card">
@@ -13218,6 +13238,38 @@
     window.addEventListener('keydown', onKeyDown, { passive: false, capture: true });
     window.addEventListener('keyup', onKeyUp, true);
     window.addEventListener('blur', () => { Object.keys(keys).forEach(k => keys[k] = false); });
+    // Map touch buttons to the existing keyboard state so the driving physics stay unchanged.
+    document.querySelectorAll('#mobileControls [data-mobile-key]').forEach(button => {
+      const key = button.dataset.mobileKey;
+      const release = event => {
+        if (event) event.preventDefault();
+        keys[key] = false;
+        button.classList.remove('is-pressed');
+        if (event && button.hasPointerCapture?.(event.pointerId)) button.releasePointerCapture(event.pointerId);
+      };
+      button.addEventListener('pointerdown', event => {
+        event.preventDefault();
+        keys[key] = true;
+        button.classList.add('is-pressed');
+        try { button.setPointerCapture(event.pointerId); } catch (_) {}
+      }, { passive:false });
+      button.addEventListener('pointerup', release, { passive:false });
+      button.addEventListener('pointercancel', release, { passive:false });
+      button.addEventListener('lostpointercapture', () => {
+        keys[key] = false;
+        button.classList.remove('is-pressed');
+      });
+      button.addEventListener('contextmenu', event => event.preventDefault());
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        document.querySelectorAll('#mobileControls [data-mobile-key]').forEach(button => {
+          keys[button.dataset.mobileKey] = false;
+          button.classList.remove('is-pressed');
+        });
+      }
+    });
+
 
     document.querySelectorAll('[data-apex-page]').forEach(button => {
       button.addEventListener('click', () => setApexMenuPage(button.dataset.apexPage));
