@@ -7240,7 +7240,8 @@
       weatherSunLight = sun;
       sun.position.set(-70, 110, 35);
       sun.castShadow = true;
-      sun.shadow.mapSize.set(getRenderPixelRatioCap() <= 1.25 ? 768 : 1024, getRenderPixelRatioCap() <= 1.25 ? 768 : 1024);
+      const shadowResolution = getRenderPixelRatioCap() <= 1.0 ? 512 : 768;
+      sun.shadow.mapSize.set(shadowResolution, shadowResolution);
       fitTrackShadowCamera(sun);
       sun.shadow.bias = -0.00016;
       sun.shadow.normalBias = .035;
@@ -12902,7 +12903,8 @@
     function getRenderPixelRatioCap() {
       const isCompactOrTouchDevice = window.matchMedia('(max-width: 820px)').matches
         || (navigator.maxTouchPoints || 0) > 0;
-      return isCompactOrTouchDevice ? 1.25 : 1.5;
+      // Keep the simulation untouched; reduce only the number of pixels sent to the GPU.
+      return isCompactOrTouchDevice ? 1.0 : 1.25;
     }
 
     function onResize() {
@@ -13021,7 +13023,7 @@
       // The renderer updates parent, car and spotlight target world matrices in its normal scene traversal.
       // Avoid forcing a second full matrix traversal across every car and child mesh each frame.
       if (renderer.shadowMap.enabled) {
-        renderer.shadowMap.needsUpdate = (++shadowRefreshFrame % 2) === 1;
+        renderer.shadowMap.needsUpdate = (++shadowRefreshFrame % 3) === 1;
       }
       renderer.render(scene, camera);
     }
