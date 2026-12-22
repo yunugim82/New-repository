@@ -5021,23 +5021,44 @@
     // its actual heading. Projecting its heading onto the road plane avoids forcing
     // the vehicle back onto the spline direction when it is sliding or off-line.
     // Body roll is then added around the car's own longitudinal axis.
+    // Reuse scratch math objects because this runs for every car on every rendered frame.
+    // The calculations and transform order are kept identical to the allocating version.
+    const vehicleSurfaceTangentScratch = new THREE.Vector3();
+    const vehicleSurfaceRightScratch = new THREE.Vector3();
+    const vehicleSurfaceLeftScratch = new THREE.Vector3();
+    const vehicleSurfaceUpScratch = new THREE.Vector3();
+    const vehicleSurfaceForwardScratch = new THREE.Vector3();
+    const vehicleSurfaceBackwardScratch = new THREE.Vector3();
+    const vehicleSurfaceCorrectedUpScratch = new THREE.Vector3();
+    const vehicleSurfaceBasisScratch = new THREE.Matrix4();
+    const vehicleSurfaceOrientationScratch = new THREE.Quaternion();
+    const vehicleSurfaceRollScratch = new THREE.Quaternion();
+
     function applyTrackSurfaceOrientation(group, progress, vehicleHeading, bodyRoll = 0) {
       if (!group || !trackCurve || !Number.isFinite(vehicleHeading)) return;
-      const frame = getTrackSurfaceFrameAt(progress);
-      const up = frame.up.clone().normalize();
-      const forward = new THREE.Vector3(
+      const tangent = trackCurve.getTangentAt(
+        wrapProgress(progress), vehicleSurfaceTangentScratch
+      ).normalize();
+      const surfaceRight = vehicleSurfaceRightScratch.set(-tangent.z, 0, tangent.x);
+      if (surfaceRight.lengthSq() < 1e-8) surfaceRight.set(1, 0, 0);
+      surfaceRight.normalize();
+      const surfaceLeft = vehicleSurfaceLeftScratch.copy(surfaceRight).negate();
+      const up = vehicleSurfaceUpScratch.crossVectors(tangent, surfaceLeft).normalize();
+
+      const forward = vehicleSurfaceForwardScratch.set(
         Math.sin(vehicleHeading), 0, -Math.cos(vehicleHeading)
       );
       forward.addScaledVector(up, -forward.dot(up));
-      if (forward.lengthSq() < 1e-8) forward.copy(frame.tangent);
+      if (forward.lengthSq() < 1e-8) forward.copy(tangent);
       forward.normalize();
-      const right = new THREE.Vector3().crossVectors(forward, up).normalize();
-      const backward = forward.clone().negate();
-      const correctedUp = new THREE.Vector3().crossVectors(backward, right).normalize();
-      const basis = new THREE.Matrix4().makeBasis(right, correctedUp, backward);
-      const orientation = new THREE.Quaternion().setFromRotationMatrix(basis);
+      const right = vehicleSurfaceRightScratch.crossVectors(forward, up).normalize();
+      const backward = vehicleSurfaceBackwardScratch.copy(forward).negate();
+      const correctedUp = vehicleSurfaceCorrectedUpScratch
+        .crossVectors(backward, right).normalize();
+      const basis = vehicleSurfaceBasisScratch.makeBasis(right, correctedUp, backward);
+      const orientation = vehicleSurfaceOrientationScratch.setFromRotationMatrix(basis);
       if (Number.isFinite(bodyRoll) && Math.abs(bodyRoll) > 1e-7) {
-        const rollRotation = new THREE.Quaternion().setFromAxisAngle(
+        const rollRotation = vehicleSurfaceRollScratch.setFromAxisAngle(
           vehicleLocalRollAxis, bodyRoll
         );
         orientation.multiply(rollRotation);
