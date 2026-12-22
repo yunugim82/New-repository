@@ -6265,7 +6265,9 @@
           });
           buildings.instanceMatrix.needsUpdate = true;
           buildings.castShadow = false;
-          buildings.receiveShadow = true;
+          // Distant skyline blocks do not need dynamic vehicle/wall shadows.
+          // Avoid per-fragment shadow-map sampling on this background geometry.
+          buildings.receiveShadow = false;
           trackRoot.add(buildings);
         });
         if (windowPlacements.length) {
@@ -6279,7 +6281,8 @@
           });
           windows.instanceMatrix.needsUpdate = true;
           windows.castShadow = false;
-          windows.receiveShadow = true;
+          // Facade windows are decorative background surfaces, not shadow receivers.
+          windows.receiveShadow = false;
           trackRoot.add(windows);
         }
         return;
