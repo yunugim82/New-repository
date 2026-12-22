@@ -4533,6 +4533,10 @@
       const rig = group?.userData?.apexBrakeLights;
       if (!rig) return;
       const brake = THREE.MathUtils.clamp(Number(brakeInput) || 0, 0, 1);
+      // Avoid rewriting identical brake-light material values on every render frame.
+      const previousBrake = group.userData.apexBrakeLightInput;
+      if (Number.isFinite(previousBrake) && Math.abs(brake - previousBrake) < .015) return;
+      group.userData.apexBrakeLightInput = brake;
       rig.forEach(({ lens, glow, rearLight }) => {
         const material = lens?.material;
         if (material?.emissive) {
@@ -7199,7 +7203,7 @@
       camera.position.set(72, 13, 24);
 
       renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('game'), antialias: true, powerPreference: 'high-performance' });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, getRenderPixelRatioCap()));
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -7216,7 +7220,7 @@
       weatherSunLight = sun;
       sun.position.set(-70, 110, 35);
       sun.castShadow = true;
-      sun.shadow.mapSize.set(1024, 1024);
+      sun.shadow.mapSize.set(getRenderPixelRatioCap() <= 1.25 ? 768 : 1024, getRenderPixelRatioCap() <= 1.25 ? 768 : 1024);
       fitTrackShadowCamera(sun);
       sun.shadow.bias = -0.00016;
       sun.shadow.normalBias = .035;
@@ -12875,12 +12879,18 @@
       applyCameraMotionShake(activeDriving, speedRatio);
     }
 
+    function getRenderPixelRatioCap() {
+      const isCompactOrTouchDevice = window.matchMedia('(max-width: 820px)').matches
+        || (navigator.maxTouchPoints || 0) > 0;
+      return isCompactOrTouchDevice ? 1.25 : 1.5;
+    }
+
     function onResize() {
       if (!camera || !renderer) return;
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, getRenderPixelRatioCap()));
     }
 
     function updateMenuIdlePresentation(dt) {
